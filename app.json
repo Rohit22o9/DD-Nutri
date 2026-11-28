@@ -50,6 +50,12 @@
           }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "8fdf5f90-3e47-43cc-a0c9-9eb5bb36b64c"
+      }
+    },
+    "owner": "rohit51"
   }
 }
