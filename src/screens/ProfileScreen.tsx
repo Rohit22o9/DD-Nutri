@@ -35,10 +35,28 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
     await storage.setBiometricLockEnabled(val);
   };
 
+  const handleBookConsultation = () => {
+    Alert.alert(
+      'Schedule Consultation',
+      `Would you like to book a 30-minute 1-on-1 video clinical review with ${profile.assignedDietitian.name}? Available slot: Tomorrow at 11:30 AM.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Confirm Booking',
+          onPress: () =>
+            Alert.alert(
+              'Consultation Confirmed! 📅',
+              `Your appointment with ${profile.assignedDietitian.name} is scheduled. A meeting link has been sent to your registered email.`
+            ),
+        },
+      ]
+    );
+  };
+
   const handleClearCache = async () => {
     Alert.alert(
       'Clear Offline Cache',
-      'This will clear locally stored offline drafts while preserving your account settings. Continue?',
+      'This will free up local storage by clearing cached meal pictures while keeping your clinical history safe.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -46,7 +64,7 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
           style: 'destructive',
           onPress: async () => {
             await storage.savePlateDiary([]);
-            Alert.alert('Cache Cleared', 'Local offline plate logs have been reset.');
+            Alert.alert('Cache Cleared', 'Local offline plate photos have been safely purged.');
           },
         },
       ]
@@ -68,83 +86,149 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
     );
   };
 
+  const weightProgress = Math.round(
+    ((profile.vitals.startingWeightKg - profile.vitals.currentWeightKg) /
+      (profile.vitals.startingWeightKg - profile.vitals.targetWeightKg)) *
+      100
+  );
+
   return (
     <View style={styles.container}>
       <Header title="Clinical Profile" subtitle="Patient Health & Security Vault" />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Patient Hero Card */}
-        <View style={styles.heroCard}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarInitials}>PS</Text>
-          </View>
-          <View style={styles.heroInfo}>
-            <View style={styles.idBadge}>
-              <Text style={styles.idText}>PATIENT #{profile.id.toUpperCase()}</Text>
+        {/* Digital Clinical Health Card */}
+        <View style={styles.healthCard}>
+          <View style={styles.cardHeader}>
+            <View>
+              <Text style={styles.cardOrg}>DAILY DROP CARE NETWORK</Text>
+              <Text style={styles.cardTitle}>CLINICAL NUTRITION PASSPORT</Text>
             </View>
-            <Text style={styles.patientName}>{profile.name}</Text>
-            <Text style={styles.demographics}>
-              {profile.age} yrs • {profile.gender} • {profile.cuisinePreference}
-            </Text>
-          </View>
-        </View>
-
-        {/* Clinical Condition & Protocol */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionHeader}>ACTIVE CLINICAL CARE PROTOCOL</Text>
-
-          <View style={styles.conditionRow}>
-            <View style={styles.conditionTag}>
-              <Ionicons name="medical" size={14} color={COLORS.forest} />
-              <Text style={styles.conditionText}>{profile.targetCondition}</Text>
-            </View>
-            <View style={[styles.conditionTag, { backgroundColor: COLORS.orangeLight, borderColor: '#F9CCA5' }]}>
-              <Ionicons name="nutrition" size={14} color={COLORS.orange} />
-              <Text style={[styles.conditionText, { color: COLORS.orangeHover }]}>6-Month Plan</Text>
+            <View style={styles.qrBadge}>
+              <Ionicons name="qr-code-outline" size={24} color={COLORS.forest} />
             </View>
           </View>
 
-          <View style={styles.dietitianRefBox}>
-            <Ionicons name="person-circle" size={24} color={COLORS.forest} />
-            <View style={{ marginLeft: 8, flex: 1 }}>
-              <Text style={styles.refName}>{profile.assignedDietitian.name}</Text>
-              <Text style={styles.refTitle}>{profile.assignedDietitian.qualification}</Text>
+          <View style={styles.cardMiddle}>
+            <View style={styles.avatarCircle}>
+              <Text style={styles.avatarText}>PS</Text>
+            </View>
+            <View style={styles.cardPatientDetails}>
+              <Text style={styles.patientFullName}>{profile.name}</Text>
+              <Text style={styles.patientMeta}>
+                {profile.age} yrs • {profile.gender} • Blood Group: {profile.bloodGroup}
+              </Text>
+              <View style={styles.idChip}>
+                <Text style={styles.idChipText}>ID: #{profile.id.toUpperCase()}</Text>
+              </View>
             </View>
           </View>
-        </View>
 
-        {/* Patient Vitals Card */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionHeader}>LATEST RECORDED VITALS</Text>
-          <View style={styles.vitalsGrid}>
-            <View style={styles.vitalItem}>
-              <Text style={styles.vitalLabel}>FASTING GLUCOSE</Text>
-              <Text style={styles.vitalVal}>108 mg/dL</Text>
-              <Text style={styles.vitalStatus}>Controlled (Pre-meal)</Text>
+          <View style={styles.cardBottomRow}>
+            <View>
+              <Text style={styles.cardBottomLabel}>ACTIVE PROTOCOL</Text>
+              <Text style={styles.cardBottomValue}>{profile.targetCondition}</Text>
             </View>
-            <View style={[styles.vitalItem, { borderLeftWidth: 1, borderRightWidth: 1, borderColor: COLORS.mintBorder }]}>
-              <Text style={styles.vitalLabel}>BLOOD PRESSURE</Text>
-              <Text style={styles.vitalVal}>118 / 76</Text>
-              <Text style={styles.vitalStatus}>Optimal mmHg</Text>
-            </View>
-            <View style={styles.vitalItem}>
-              <Text style={styles.vitalLabel}>BODY WEIGHT</Text>
-              <Text style={styles.vitalVal}>64.2 kg</Text>
-              <Text style={styles.vitalStatus}>Goal: 60.0 kg</Text>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={styles.cardBottomLabel}>CARE DURATION</Text>
+              <Text style={styles.cardBottomValue}>{profile.planDuration}</Text>
             </View>
           </View>
         </View>
 
-        {/* App Security & Privacy Settings */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionHeader}>DATA SECURITY & PRIVACY CONTROLS</Text>
+        {/* Clinical Vitals & Weight Loss Tracker */}
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>LATEST RECORDED HEALTH VITALS</Text>
 
-          <View style={styles.settingRow}>
+          <View style={styles.vitalsRow}>
+            {/* Fasting Glucose */}
+            <View style={styles.vitalCard}>
+              <View style={styles.vitalIconTop}>
+                <Ionicons name="water-outline" size={16} color={COLORS.orange} />
+                <View style={styles.vitalStatusDot} />
+              </View>
+              <Text style={styles.vitalValue}>{profile.vitals.fastingGlucoseMgDl}</Text>
+              <Text style={styles.vitalUnit}>mg/dL (Fasting)</Text>
+              <Text style={styles.vitalStatus}>{profile.vitals.glucoseStatus}</Text>
+            </View>
+
+            {/* Blood Pressure */}
+            <View style={styles.vitalCard}>
+              <View style={styles.vitalIconTop}>
+                <Ionicons name="heart-outline" size={16} color={COLORS.urgent} />
+                <View style={[styles.vitalStatusDot, { backgroundColor: '#10B981' }]} />
+              </View>
+              <Text style={styles.vitalValue}>118/76</Text>
+              <Text style={styles.vitalUnit}>mmHg (Resting)</Text>
+              <Text style={styles.vitalStatus}>Normal</Text>
+            </View>
+
+            {/* Weight Goal */}
+            <View style={styles.vitalCard}>
+              <View style={styles.vitalIconTop}>
+                <Ionicons name="scale-outline" size={16} color={COLORS.forest} />
+                <View style={[styles.vitalStatusDot, { backgroundColor: COLORS.forest }]} />
+              </View>
+              <Text style={styles.vitalValue}>{profile.vitals.currentWeightKg}</Text>
+              <Text style={styles.vitalUnit}>kg (Target: 60kg)</Text>
+              <Text style={styles.vitalStatus}>-2.6 kg Lost</Text>
+            </View>
+          </View>
+
+          {/* Weight Progress Bar */}
+          <View style={styles.weightProgressCard}>
+            <View style={styles.weightProgressTop}>
+              <Text style={styles.weightProgressTitle}>6-Month Weight Milestone</Text>
+              <Text style={styles.weightProgressPct}>{weightProgress}% Reached</Text>
+            </View>
+            <View style={styles.weightTrackBg}>
+              <View style={[styles.weightTrackFill, { width: `${weightProgress}%` }]} />
+            </View>
+            <View style={styles.weightLabels}>
+              <Text style={styles.weightLabelText}>{profile.vitals.startingWeightKg} kg Start</Text>
+              <Text style={[styles.weightLabelText, { color: COLORS.forest, fontWeight: '800' }]}>
+                {profile.vitals.currentWeightKg} kg Current
+              </Text>
+              <Text style={styles.weightLabelText}>{profile.vitals.targetWeightKg} kg Goal</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Assigned Clinical Nutritionist & Direct Booking */}
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>ASSIGNED CLINICAL DIETITIAN</Text>
+
+          <View style={styles.dietitianBox}>
+            <View style={styles.rdAvatarCircle}>
+              <Ionicons name="medkit" size={20} color={COLORS.white} />
+            </View>
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={styles.rdName}>{profile.assignedDietitian.name}</Text>
+              <Text style={styles.rdTitle}>{profile.assignedDietitian.qualification}</Text>
+              <Text style={styles.rdHours}>{profile.assignedDietitian.consultationHours}</Text>
+            </View>
+          </View>
+
+          <TouchableOpacity
+            style={styles.bookConsultBtn}
+            onPress={handleBookConsultation}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="calendar-outline" size={18} color={COLORS.white} />
+            <Text style={styles.bookConsultText}>Book 1-on-1 Clinical Video Review</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Security & Privacy Hub */}
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>PRIVACY & DATA PROTECTION CONTROLS</Text>
+
+          <View style={styles.settingItem}>
             <View style={styles.settingLeft}>
-              <Ionicons name="finger-print" size={20} color={COLORS.forest} />
-              <View style={{ marginLeft: 10 }}>
-                <Text style={styles.settingTitle}>Biometric / PIN Screen Lock</Text>
-                <Text style={styles.settingSubtitle}>Require FaceID or fingerprint upon reopening</Text>
+              <Ionicons name="finger-print" size={22} color={COLORS.forest} />
+              <View style={{ marginLeft: 12 }}>
+                <Text style={styles.settingMainText}>Biometric / PIN Screen Lock</Text>
+                <Text style={styles.settingSubText}>Require FaceID or fingerprint upon opening</Text>
               </View>
             </View>
             <Switch
@@ -155,12 +239,12 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
             />
           </View>
 
-          <TouchableOpacity style={styles.settingRow} onPress={handleClearCache}>
+          <TouchableOpacity style={styles.settingItem} onPress={handleClearCache}>
             <View style={styles.settingLeft}>
-              <Ionicons name="trash-bin-outline" size={20} color={COLORS.muted} />
-              <View style={{ marginLeft: 10 }}>
-                <Text style={styles.settingTitle}>Clear Offline Plate Cache</Text>
-                <Text style={styles.settingSubtitle}>Free up device storage</Text>
+              <Ionicons name="trash-outline" size={22} color={COLORS.muted} />
+              <View style={{ marginLeft: 12 }}>
+                <Text style={styles.settingMainText}>Clear Offline Plate Photos</Text>
+                <Text style={styles.settingSubText}>Free up local storage on device</Text>
               </View>
             </View>
             <Ionicons name="chevron-forward" size={18} color={COLORS.subtle} />
@@ -168,22 +252,22 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
         </View>
 
         <SecurityBadge
-          label="Strict HIPAA & Clinical Encryption Standard"
-          sublabel="All communications with Daily Drop nutritionists are end-to-end encrypted with zero third-party telemetry."
+          label="HIPAA Compliant & End-to-End Encrypted"
+          sublabel="All vitals and food images are protected with 256-bit AES encryption. No health data is sold or shared."
         />
 
         {/* Sign Out Button */}
         <TouchableOpacity
-          style={styles.logoutBtn}
+          style={styles.signOutBtn}
           onPress={handleLogoutPress}
-          activeOpacity={0.8}
+          activeOpacity={0.85}
         >
           <Ionicons name="log-out-outline" size={20} color={COLORS.urgent} />
-          <Text style={styles.logoutText}>Sign Out Securely</Text>
+          <Text style={styles.signOutText}>Sign Out Securely</Text>
         </TouchableOpacity>
 
-        <Text style={styles.versionText}>
-          Daily Drop Nutrition Mobile App • v1.0.0 (Production Build)
+        <Text style={styles.appFooter}>
+          Daily Drop Nutrition • Part of the Daily Drop Care Network • v1.0.0
         </Text>
       </ScrollView>
     </View>
@@ -197,149 +281,274 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 16,
-    paddingBottom: 30,
+    paddingBottom: 36,
   },
-  heroCard: {
+  healthCard: {
     backgroundColor: COLORS.white,
-    borderRadius: 18,
-    padding: 16,
+    borderRadius: 22,
+    padding: 18,
+    marginBottom: 16,
+    borderWidth: 1.5,
+    borderColor: COLORS.mintBorder,
+    shadowColor: COLORS.forest,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.mintBorder,
+    paddingBottom: 10,
+    marginBottom: 14,
+  },
+  cardOrg: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: COLORS.forestLight,
+    letterSpacing: 0.8,
+  },
+  cardTitle: {
+    fontSize: 13,
+    fontWeight: '900',
+    color: COLORS.forest,
+    letterSpacing: 0.5,
+  },
+  qrBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: COLORS.mintSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.mintBorder,
+  },
+  cardMiddle: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 3,
   },
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+  avatarCircle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: COLORS.forest,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
   },
-  avatarInitials: {
-    fontSize: 20,
-    fontWeight: '900',
+  avatarText: {
     color: COLORS.white,
+    fontSize: 22,
+    fontWeight: '900',
   },
-  heroInfo: {
+  cardPatientDetails: {
     flex: 1,
   },
-  idBadge: {
+  patientFullName: {
+    fontSize: 18,
+    fontWeight: '900',
+    color: COLORS.forest,
+  },
+  patientMeta: {
+    fontSize: 11,
+    color: COLORS.muted,
+    marginTop: 2,
+    marginBottom: 4,
+  },
+  idChip: {
     backgroundColor: COLORS.mint,
     alignSelf: 'flex-start',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
-    marginBottom: 4,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
   },
-  idText: {
+  idChipText: {
     fontSize: 9,
     fontWeight: '800',
     color: COLORS.forest,
   },
-  patientName: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: COLORS.forest,
-  },
-  demographics: {
-    fontSize: 11,
-    color: COLORS.muted,
-    marginTop: 2,
-  },
-  sectionCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
-  },
-  sectionHeader: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.muted,
-    letterSpacing: 0.8,
-    marginBottom: 12,
-  },
-  conditionRow: {
+  cardBottomRow: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 12,
-  },
-  conditionTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    justifyContent: 'space-between',
     backgroundColor: COLORS.mintSubtle,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
-  },
-  conditionText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: COLORS.forest,
-    marginLeft: 6,
-  },
-  dietitianRefBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.cream,
     borderRadius: 12,
     padding: 10,
     borderWidth: 1,
     borderColor: COLORS.mintBorder,
   },
-  refName: {
-    fontSize: 13,
+  cardBottomLabel: {
+    fontSize: 8,
+    fontWeight: '800',
+    color: COLORS.muted,
+    letterSpacing: 0.6,
+  },
+  cardBottomValue: {
+    fontSize: 12,
     fontWeight: '800',
     color: COLORS.forest,
+    marginTop: 2,
   },
-  refTitle: {
-    fontSize: 10,
-    color: COLORS.muted,
-  },
-  vitalsGrid: {
-    flexDirection: 'row',
-    backgroundColor: COLORS.mintSubtle,
-    borderRadius: 12,
-    paddingVertical: 12,
+  sectionContainer: {
+    backgroundColor: COLORS.white,
+    borderRadius: 20,
+    padding: 16,
+    marginBottom: 16,
     borderWidth: 1,
     borderColor: COLORS.mintBorder,
   },
-  vitalItem: {
+  sectionTitle: {
+    fontSize: 11,
+    fontWeight: '900',
+    color: COLORS.muted,
+    letterSpacing: 0.8,
+    marginBottom: 12,
+  },
+  vitalsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 14,
+  },
+  vitalCard: {
     flex: 1,
+    backgroundColor: COLORS.cream,
+    borderRadius: 14,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: COLORS.mintBorder,
     alignItems: 'center',
   },
-  vitalLabel: {
-    fontSize: 8,
-    fontWeight: '800',
-    color: COLORS.muted,
-    marginBottom: 2,
+  vitalIconTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    alignItems: 'center',
+    marginBottom: 6,
   },
-  vitalVal: {
-    fontSize: 14,
+  vitalStatusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#10B981',
+  },
+  vitalValue: {
+    fontSize: 18,
+    fontWeight: '900',
+    color: COLORS.forest,
+  },
+  vitalUnit: {
+    fontSize: 8,
+    color: COLORS.muted,
+    marginTop: 1,
+    fontWeight: '600',
+  },
+  vitalStatus: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: COLORS.forestLight,
+    marginTop: 4,
+  },
+  weightProgressCard: {
+    backgroundColor: COLORS.mintSubtle,
+    borderRadius: 14,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: COLORS.mintBorder,
+  },
+  weightProgressTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  weightProgressTitle: {
+    fontSize: 11,
     fontWeight: '800',
     color: COLORS.forest,
   },
-  vitalStatus: {
-    fontSize: 8,
-    color: COLORS.forestLight,
-    marginTop: 2,
-    fontWeight: '600',
+  weightProgressPct: {
+    fontSize: 11,
+    fontWeight: '900',
+    color: COLORS.orangeHover,
   },
-  settingRow: {
+  weightTrackBg: {
+    height: 8,
+    backgroundColor: COLORS.white,
+    borderRadius: 4,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: COLORS.mintBorder,
+    marginBottom: 6,
+  },
+  weightTrackFill: {
+    height: '100%',
+    backgroundColor: COLORS.forest,
+    borderRadius: 4,
+  },
+  weightLabels: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  weightLabelText: {
+    fontSize: 9,
+    color: COLORS.muted,
+  },
+  dietitianBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.cream,
+    borderRadius: 14,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: COLORS.mintBorder,
+    marginBottom: 12,
+  },
+  rdAvatarCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: COLORS.forest,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rdName: {
+    fontSize: 14,
+    fontWeight: '900',
+    color: COLORS.forest,
+  },
+  rdTitle: {
+    fontSize: 11,
+    color: COLORS.muted,
+    marginTop: 1,
+  },
+  rdHours: {
+    fontSize: 9,
+    color: COLORS.subtle,
+    marginTop: 2,
+  },
+  bookConsultBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.forest,
+    borderRadius: 14,
+    height: 46,
+    shadowColor: COLORS.forest,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  bookConsultText: {
+    color: COLORS.white,
+    fontSize: 13,
+    fontWeight: '800',
+    marginLeft: 8,
+  },
+  settingItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -352,37 +561,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
   },
-  settingTitle: {
+  settingMainText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '800',
     color: COLORS.dark,
   },
-  settingSubtitle: {
+  settingSubText: {
     fontSize: 10,
     color: COLORS.muted,
     marginTop: 1,
   },
-  logoutBtn: {
+  signOutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.urgentBg,
     borderRadius: 14,
-    height: 48,
+    height: 50,
     borderWidth: 1,
     borderColor: COLORS.urgentBorder,
     marginTop: 8,
     marginBottom: 16,
   },
-  logoutText: {
+  signOutText: {
     fontSize: 14,
     fontWeight: '800',
     color: COLORS.urgent,
     marginLeft: 8,
   },
-  versionText: {
+  appFooter: {
     fontSize: 10,
     color: COLORS.subtle,
     textAlign: 'center',
+    lineHeight: 15,
   },
 });

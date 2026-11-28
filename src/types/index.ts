@@ -17,11 +17,15 @@ export interface MealOption {
   macros: MacroBreakdown;
   clinicalNotes: string; // e.g. "Low glycemic index, rich in prebiotic fiber"
   isDefault: boolean;
+  imageUrl?: string;
+  prepTimeMinutes?: number;
+  tags?: string[];
 }
 
 export interface MealSlot {
   id: MealSlotId;
   title: string;
+  slotIcon: string; // icon name e.g. "sunny", "restaurant", "cafe", "moon"
   timeWindow: string; // e.g. "08:00 AM - 09:00 AM"
   status: 'upcoming' | 'ready' | 'logged' | 'reviewed';
   selectedOption: MealOption;
@@ -45,12 +49,15 @@ export interface PatientProfile {
   name: string;
   age: number;
   gender: string;
+  bloodGroup: string;
+  planDuration: string;
   targetCondition: 'Diabetic Friendly' | 'Cardio-Protective' | 'Weight Loss & High Protein' | 'PCOD / PCOS';
   cuisinePreference: 'North Indian Home-Style' | 'South Indian Traditional' | 'Pan-Indian Balanced' | 'Eggetarian';
   assignedDietitian: {
     name: string;
     qualification: string;
     avatarUrl?: string;
+    consultationHours: string;
   };
   dailyTargets: {
     calories: number;
@@ -59,6 +66,15 @@ export interface PatientProfile {
     fatsGrams: number;
     fiberGrams: number;
     waterGlasses: number; // each glass = 250ml
+  };
+  vitals: {
+    fastingGlucoseMgDl: number;
+    glucoseStatus: 'Optimal' | 'Borderline' | 'Elevated';
+    bloodPressure: string;
+    bpStatus: 'Normal' | 'Elevated';
+    currentWeightKg: number;
+    targetWeightKg: number;
+    startingWeightKg: number;
   };
 }
 
@@ -70,6 +86,8 @@ export interface DietitianFeedbackItem {
   sentiment: 'positive' | 'guidance' | 'caution';
   dietitianName: string;
   nextMealGuidance: string;
+  mealPhotoUri?: string;
+  audioNoteDuration?: string;
 }
 
 export interface PlateDiaryEntry {

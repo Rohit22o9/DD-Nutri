@@ -22,6 +22,13 @@ export const Header: React.FC<HeaderProps> = ({
   onNotificationPress,
   unreadCount = 2,
 }) => {
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good Morning';
+    if (hour < 17) return 'Good Afternoon';
+    return 'Good Evening';
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.leftRow}>
@@ -30,23 +37,27 @@ export const Header: React.FC<HeaderProps> = ({
             <Ionicons name="arrow-back" size={24} color={COLORS.forest} />
           </TouchableOpacity>
         ) : (
-          <Image
-            source={require('../../assets/daily_drop_logo.png')}
-            style={styles.logo}
-            resizeMode="contain"
-          />
+          <View style={styles.logoContainer}>
+            <Image
+              source={require('../../assets/daily_drop_logo.png')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
         )}
 
         <View style={styles.textContainer}>
           {patientName ? (
             <>
-              <View style={styles.patientBadge}>
-                <View style={styles.onlineDot} />
-                <Text style={styles.patientLabel}>CLINICAL CARE • ACTIVE</Text>
+              <View style={styles.greetingRow}>
+                <Text style={styles.greetingText}>
+                  {getGreeting()}, {patientName.split(' ')[0]} 🌿
+                </Text>
               </View>
-              <Text style={styles.patientName} numberOfLines={1}>
-                {patientName}
-              </Text>
+              <View style={styles.statusPillRow}>
+                <View style={styles.pulseDot} />
+                <Text style={styles.statusPillText}>Diabetic Care • Day 42 (Compliant)</Text>
+              </View>
             </>
           ) : (
             <>
@@ -65,7 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
           onPress={onNotificationPress}
           activeOpacity={0.7}
         >
-          <Ionicons name="notifications-outline" size={22} color={COLORS.forest} />
+          <Ionicons name="chatbubbles-outline" size={20} color={COLORS.forest} />
           {unreadCount > 0 && (
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{unreadCount}</Text>
@@ -82,16 +93,16 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 14,
+    paddingBottom: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1,
     borderBottomColor: COLORS.mintBorder,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
     elevation: 2,
   },
   leftRow: {
@@ -99,10 +110,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
   },
+  logoContainer: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: COLORS.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.mintBorder,
+    shadowColor: COLORS.forest,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
+  },
   logo: {
-    width: 38,
-    height: 38,
-    borderRadius: 8,
+    width: 32,
+    height: 32,
   },
   iconButton: {
     padding: 6,
@@ -112,32 +137,36 @@ const styles = StyleSheet.create({
     marginLeft: 12,
     flex: 1,
   },
-  patientBadge: {
+  greetingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 2,
   },
-  onlineDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+  greetingText: {
+    fontSize: 16,
+    fontWeight: '900',
+    color: COLORS.forest,
+    letterSpacing: -0.2,
+  },
+  statusPillRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 2,
+  },
+  pulseDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
     backgroundColor: '#10B981',
-    marginRight: 6,
+    marginRight: 5,
   },
-  patientLabel: {
-    fontSize: 10,
+  statusPillText: {
+    fontSize: 11,
     fontWeight: '700',
     color: COLORS.forestLight,
-    letterSpacing: 0.8,
-  },
-  patientName: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: COLORS.forest,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '800',
+    fontSize: 17,
+    fontWeight: '900',
     color: COLORS.forest,
   },
   subtitle: {
@@ -151,9 +180,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   notifButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     backgroundColor: COLORS.mintSubtle,
     alignItems: 'center',
     justifyContent: 'center',
@@ -163,20 +192,21 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: -2,
-    right: -2,
+    top: -3,
+    right: -3,
     backgroundColor: COLORS.orange,
-    width: 17,
-    height: 17,
-    borderRadius: 8.5,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 4,
     borderWidth: 1.5,
     borderColor: COLORS.white,
   },
   badgeText: {
     color: COLORS.white,
-    fontSize: 9,
-    fontWeight: '800',
+    fontSize: 10,
+    fontWeight: '900',
   },
 });
