@@ -1,12 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { COLORS } from '../theme/colors';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { COLORS } from '../theme/colors';
 
 interface HeaderProps {
   title?: string;
   subtitle?: string;
-  patientName?: string;
   showBack?: boolean;
   onBackPress?: () => void;
   onNotificationPress?: () => void;
@@ -16,73 +16,72 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   title,
   subtitle,
-  patientName,
   showBack,
   onBackPress,
   onNotificationPress,
   unreadCount = 2,
 }) => {
-  const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Good Morning';
-    if (hour < 17) return 'Good Afternoon';
-    return 'Good Evening';
-  };
+  const insets = useSafeAreaInsets();
+  // Safe top padding to avoid Android notch / status bar overlap
+  const topPadding = Platform.OS === 'android' ? Math.max(insets.top, 24) : insets.top;
 
   return (
-    <View style={styles.container}>
-      <View style={styles.leftRow}>
+    <View style={[styles.container, { paddingTop: topPadding + 6 }]}>
+      <View style={styles.contentRow}>
         {showBack ? (
-          <TouchableOpacity onPress={onBackPress} style={styles.iconButton} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <Ionicons name="arrow-back" size={24} color={COLORS.forest} />
-          </TouchableOpacity>
+          <View style={styles.leftGroup}>
+            <TouchableOpacity
+              onPress={onBackPress}
+              style={styles.backButton}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Ionicons name="arrow-back" size={22} color={COLORS.forest} />
+            </TouchableOpacity>
+            <View style={styles.titleColumn}>
+              <Text style={styles.screenTitle} numberOfLines={1}>
+                {title}
+              </Text>
+              {subtitle ? (
+                <Text style={styles.screenSubtitle} numberOfLines={1}>
+                  {subtitle}
+                </Text>
+              ) : null}
+            </View>
+          </View>
         ) : (
-          <View style={styles.logoContainer}>
+          <View style={styles.leftGroup}>
+            {/* Prominent Daily Drop Authentic Brand Logo */}
             <Image
               source={require('../../assets/daily_drop_logo.png')}
-              style={styles.logo}
+              style={styles.brandLogo}
               resizeMode="contain"
             />
+            <View style={styles.clinicalTagPill}>
+              <View style={styles.activeDot} />
+              <Text style={styles.clinicalTagText}>CARE</Text>
+            </View>
           </View>
         )}
 
-        <View style={styles.textContainer}>
-          {patientName ? (
-            <>
-              <View style={styles.greetingRow}>
-                <Text style={styles.greetingText}>
-                  {getGreeting()}, {patientName.split(' ')[0]} 🌿
-                </Text>
-              </View>
-              <View style={styles.statusPillRow}>
-                <View style={styles.pulseDot} />
-                <Text style={styles.statusPillText}>Diabetic Care • Day 42 (Compliant)</Text>
-              </View>
-            </>
-          ) : (
-            <>
-              <Text style={styles.title} numberOfLines={1}>
-                {title || 'Daily Drop Nutrition'}
-              </Text>
-              {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-            </>
+        {/* Right side actions */}
+        <View style={styles.rightGroup}>
+          {onNotificationPress && (
+            <TouchableOpacity
+              style={styles.actionButton}
+              onPress={onNotificationPress}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="chatbubble-ellipses-outline" size={20} color={COLORS.forest} />
+              {unreadCount > 0 && (
+                <View style={styles.unreadBadge}>
+                  <Text style={styles.unreadBadgeText}>
+                    {unreadCount}
+                  </Text>
+                </View>
+              )}
+            </TouchableOpacity>
           )}
         </View>
-      </View>
-
-      <View style={styles.rightActions}>
-        <TouchableOpacity
-          style={styles.notifButton}
-          onPress={onNotificationPress}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="chatbubbles-outline" size={20} color={COLORS.forest} />
-          {unreadCount > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{unreadCount}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
       </View>
     </View>
   );
@@ -91,97 +90,85 @@ export const Header: React.FC<HeaderProps> = ({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: COLORS.white,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     borderBottomWidth: 1,
     borderBottomColor: COLORS.mintBorder,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 2,
+    paddingBottom: 10,
+    paddingHorizontal: 16,
   },
-  leftRow: {
+  contentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 44,
+  },
+  leftGroup: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
   },
-  logoContainer: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: COLORS.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
-    shadowColor: COLORS.forest,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  logo: {
-    width: 32,
+  brandLogo: {
+    width: 142,
     height: 32,
   },
-  iconButton: {
-    padding: 6,
-    marginRight: 6,
+  clinicalTagPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.mintSubtle,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 6,
+    marginLeft: 8,
+    borderWidth: 1,
+    borderColor: COLORS.mintBorder,
   },
-  textContainer: {
-    marginLeft: 12,
+  activeDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: '#10B981',
+    marginRight: 4,
+  },
+  clinicalTagText: {
+    fontSize: 9,
+    fontWeight: '900',
+    color: COLORS.forestLight,
+    letterSpacing: 0.8,
+  },
+  backButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: COLORS.mintSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+  },
+  titleColumn: {
     flex: 1,
   },
-  greetingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  greetingText: {
+  screenTitle: {
     fontSize: 16,
-    fontWeight: '900',
-    color: COLORS.forest,
-    letterSpacing: -0.2,
-  },
-  statusPillRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 2,
-  },
-  pulseDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: '#10B981',
-    marginRight: 5,
-  },
-  statusPillText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.forestLight,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '900',
+    fontWeight: '800',
     color: COLORS.forest,
   },
-  subtitle: {
+  screenSubtitle: {
     fontSize: 11,
     color: COLORS.muted,
     fontWeight: '500',
-    marginTop: 1,
   },
-  rightActions: {
+  rightGroup: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
   },
-  notifButton: {
-    width: 40,
-    height: 40,
+  actionButton: {
+    width: 38,
+    height: 38,
     borderRadius: 12,
     backgroundColor: COLORS.mintSubtle,
     alignItems: 'center',
@@ -190,23 +177,23 @@ const styles = StyleSheet.create({
     borderColor: COLORS.mintBorder,
     position: 'relative',
   },
-  badge: {
+  unreadBadge: {
     position: 'absolute',
-    top: -3,
-    right: -3,
+    top: -2,
+    right: -2,
     backgroundColor: COLORS.orange,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
+    minWidth: 17,
+    height: 17,
+    borderRadius: 8.5,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 4,
     borderWidth: 1.5,
     borderColor: COLORS.white,
   },
-  badgeText: {
+  unreadBadgeText: {
     color: COLORS.white,
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: '900',
   },
 });
