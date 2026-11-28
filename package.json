@@ -1,30 +1,39 @@
 {
-  "name": "dd-nutri",
+  "name": "daily-drop-nutrition",
+  "version": "1.0.0",
   "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "main": "index.js",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "dev": "expo start --web",
+    "build": "expo export --platform web --output-dir dist && node -e \"const fs=require('fs'); let h=fs.readFileSync('dist/index.html','utf8'); h=h.replace(/src=\\\"\\//g, 'src=\\\"./').replace(/href=\\\"\\//g, 'href=\\\"./'); fs.writeFileSync('dist/index.html', h);\"",
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.3.4",
-    "clsx": "^2.1.1",
-    "lucide-react": "^1.69.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.0"
+    "@expo/metro-runtime": "~58.0.15",
+    "@expo/vector-icons": "^15.0.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-navigation/bottom-tabs": "^6.5.20",
+    "@react-navigation/native": "^6.1.17",
+    "@react-navigation/native-stack": "^6.9.26",
+    "expo": "^58.0.21",
+    "expo-build-properties": "~58.0.11",
+    "expo-constants": "~58.0.14",
+    "expo-image-picker": "~16.0.6",
+    "expo-status-bar": "~58.0.4",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.10.1",
+    "react-native-screens": "~4.30.0",
+    "react-native-web": "^0.21.2"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
-    "autoprefixer": "^10.6.2",
-    "oxlint": "^1.90.0",
-    "postcss": "^8.5.32",
-    "tailwindcss": "^4.3.4",
-    "vite": "^8.3.6"
+    "@babel/core": "^7.20.0",
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
   }
 }
