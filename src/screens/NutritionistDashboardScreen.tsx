@@ -70,7 +70,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
     if (patient.todayPlates.length > 0) {
       const unreviewed = patient.todayPlates.find((p) => !p.reviewed) || patient.todayPlates[0];
       setSelectedPlate(unreviewed);
-      setReviewRemark(unreviewed.dietitianRemark || 'Excellent plate balance! Greens and protein on target 🌟');
+      setReviewRemark(unreviewed.dietitianRemark || 'Optimal portion and macros. Greens and protein on target.');
       setNextGuidance('For dinner: Vegetable Dalia Khichdi with low salt.');
     } else {
       setSelectedPlate(null);
@@ -92,7 +92,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
         reviewRemark.trim(),
         nextGuidance.trim()
       );
-      Alert.alert('Feedback Sent! 🩺', `Your review is now live in ${selectedPatient.name}'s app.`);
+      Alert.alert('Feedback Sent', `Your review is now live in ${selectedPatient.name}'s app.`);
       setSelectedPatient(null);
       setSelectedPlate(null);
       loadData();
@@ -124,7 +124,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
       clinicalPrescriptionNotes: `${newCondition} assigned at ${newCalories} kcal.`,
     });
 
-    Alert.alert('Patient Enrolled! 🎉', `${created.name} is now on Daily Drop Care.`);
+    Alert.alert('Patient Enrolled', `${created.name} is now on Daily Drop Care.`);
     setOnboardModalVisible(false);
     setNewName('');
     setNewAge('');
@@ -155,11 +155,11 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
   }
 
   const quickRemarkChips = [
-    '🌟 Great balance!',
-    '🥗 Add more greens',
-    '🫒 Perfect light oil',
-    '💪 Boost protein',
-    '🥛 Hydrate more',
+    'Optimal portion & macros',
+    'Increase green leafy fiber',
+    'Cooking oil sheen is optimal',
+    'High protein meal balance',
+    'Sufficient hydration noted',
   ];
 
   return (
@@ -326,44 +326,51 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
             </View>
           </View>
 
-          {/* VISUAL ANALYTICAL GRAPHS (The core visual element requested by user!) */}
-          <Text style={styles.sectionTitle}>Interactive Analytics & Visual Charts 📊</Text>
+          {/* CLINICAL ANALYTICS & VISUAL CHARTS */}
+          <Text style={styles.sectionTitle}>Clinical Adherence & Biometric Analytics</Text>
 
           {/* Graph 1: 7-Day Patient Compliance Bar Chart */}
           <View style={styles.graphCard}>
             <View style={styles.graphHeader}>
               <View>
-                <Text style={styles.graphTitle}>7-Day Patient Meal Compliance 📊</Text>
-                <Text style={styles.graphSubtitle}>Daily percentage of prescribed meals eaten on time</Text>
+                <Text style={styles.graphTitle}>7-Day Patient Meal Adherence Rate</Text>
+                <Text style={styles.graphSubtitle}>Percentage of prescribed clinical meals logged and consumed on schedule</Text>
               </View>
               <View style={styles.graphBadge}>
-                <Text style={styles.graphBadgeText}>Avg: 89.6% 🚀</Text>
+                <Text style={styles.graphBadgeText}>Cohort Avg: 89.6%</Text>
               </View>
             </View>
 
-            {/* Big Visual Bars */}
-            <View style={styles.barChartRow}>
-              {dashboardData.weeklyCompliance.map((item) => {
-                const isPeak = item.rate >= 92;
-                return (
-                  <View key={item.day} style={styles.barCol}>
-                    <Text style={styles.barRateLabel}>{item.rate}%</Text>
-                    <View style={styles.barTrack}>
-                      <View
-                        style={[
-                          styles.barFill,
-                          {
-                            height: `${item.rate}%`,
-                            backgroundColor: isPeak ? COLORS.forest : '#8EBD9D',
-                          },
-                        ]}
-                      />
+            {/* Benchmark Target Reference Line & Big Bars */}
+            <View style={styles.chartWrapper}>
+              <View style={styles.benchmarkLine}>
+                <View style={styles.benchmarkDashed} />
+                <Text style={styles.benchmarkLabel}>85% Target Adherence</Text>
+              </View>
+
+              <View style={styles.barChartRow}>
+                {dashboardData.weeklyCompliance.map((item) => {
+                  const isPeak = item.rate >= 92;
+                  return (
+                    <View key={item.day} style={styles.barCol}>
+                      <Text style={styles.barRateLabel}>{item.rate}%</Text>
+                      <View style={styles.barTrack}>
+                        <View
+                          style={[
+                            styles.barFill,
+                            {
+                              height: `${item.rate}%`,
+                              backgroundColor: isPeak ? '#1E3A24' : '#2D6A4F',
+                            },
+                          ]}
+                        />
+                      </View>
+                      <Text style={[styles.barDayText, isPeak && styles.barDayTextPeak]}>{item.day}</Text>
+                      <Text style={styles.barMealCountText}>{item.mealsLogged} meals</Text>
                     </View>
-                    <Text style={[styles.barDayText, isPeak && styles.barDayTextPeak]}>{item.day}</Text>
-                    <Text style={styles.barMealCountText}>{item.mealsLogged}m 🍽️</Text>
-                  </View>
-                );
-              })}
+                  );
+                })}
+              </View>
             </View>
           </View>
 
@@ -373,8 +380,8 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
             <View style={[styles.graphCard, { flex: 1 }]}>
               <View style={styles.graphHeader}>
                 <View>
-                  <Text style={styles.graphTitle}>Clinical Protocol Case Mix 🥗</Text>
-                  <Text style={styles.graphSubtitle}>Distribution across enrolled patient care plans</Text>
+                  <Text style={styles.graphTitle}>Active Protocol Distribution</Text>
+                  <Text style={styles.graphSubtitle}>Enrolled patient cohorts across medical programs</Text>
                 </View>
               </View>
 
@@ -383,7 +390,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
                   <View key={item.condition} style={styles.protocolItem}>
                     <View style={styles.protocolTopRow}>
                       <Text style={styles.protocolName}>{item.condition}</Text>
-                      <Text style={styles.protocolPct}>{item.percentage}% ({item.patientCount} pts)</Text>
+                      <Text style={styles.protocolPct}>{item.percentage}% ({item.patientCount} patients)</Text>
                     </View>
                     <View style={styles.protocolTrack}>
                       <View
@@ -402,39 +409,53 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
             <View style={[styles.graphCard, { flex: 1 }]}>
               <View style={styles.graphHeader}>
                 <View>
-                  <Text style={styles.graphTitle}>6-Week Fasting Glucose Trend 📈</Text>
-                  <Text style={styles.graphSubtitle}>Average blood sugar reduction across patient cohort</Text>
+                  <Text style={styles.graphTitle}>6-Week Fasting Blood Glucose Trend</Text>
+                  <Text style={styles.graphSubtitle}>Average glycemic reduction across enrolled cohort</Text>
                 </View>
-                <View style={[styles.graphBadge, { backgroundColor: '#F0FDF4' }]}>
-                  <Text style={[styles.graphBadgeText, { color: '#059669' }]}>-34 mg/dL 🎯</Text>
+                <View style={[styles.graphBadge, { backgroundColor: '#ECFDF5' }]}>
+                  <Text style={[styles.graphBadgeText, { color: '#059669' }]}>-34 mg/dL Target Reached</Text>
                 </View>
               </View>
 
-              <View style={styles.glucoseChartRow}>
-                {dashboardData.glucoseTrends.map((g) => {
-                  const heightPct = Math.round(((g.avgGlucose - 90) / 60) * 100);
-                  const isTarget = g.avgGlucose <= 110;
+              <View style={styles.glucoseChartWrapper}>
+                <View style={styles.glucoseTargetLine}>
+                  <View style={styles.glucoseTargetDashed} />
+                  <Text style={styles.glucoseTargetLabel}>110 mg/dL Normal Target</Text>
+                </View>
 
-                  return (
-                    <View key={g.week} style={styles.glucoseCol}>
-                      <Text style={[styles.glucoseValueText, isTarget && styles.glucoseTargetValueText]}>
-                        {g.avgGlucose}
-                      </Text>
-                      <View style={styles.glucoseBarTrack}>
-                        <View
-                          style={[
-                            styles.glucoseBarFill,
-                            {
-                              height: `${heightPct}%`,
-                              backgroundColor: isTarget ? '#059669' : COLORS.orange,
-                            },
-                          ]}
-                        />
+                <View style={styles.glucoseChartRow}>
+                  {dashboardData.glucoseTrends.map((g, idx) => {
+                    const normalizedHeight = Math.min(100, Math.max(30, Math.round(((g.avgGlucose - 80) / 70) * 100)));
+                    const isTarget = g.avgGlucose <= 110;
+                    const deltaLabel = idx === 0 ? 'Baseline' : `-${142 - g.avgGlucose}`;
+
+                    return (
+                      <View key={g.week} style={styles.glucoseCol}>
+                        <Text style={[styles.glucoseValueText, isTarget && styles.glucoseTargetValueText]}>
+                          {g.avgGlucose}
+                        </Text>
+                        <Text style={styles.glucoseUnitText}>mg/dL</Text>
+                        <View style={styles.glucoseBarTrack}>
+                          <View
+                            style={[
+                              styles.glucoseBarFill,
+                              {
+                                height: `${normalizedHeight}%`,
+                                backgroundColor: isTarget ? '#059669' : idx < 2 ? '#EA580C' : '#D97706',
+                              },
+                            ]}
+                          />
+                        </View>
+                        <Text style={styles.glucoseWeekText}>{g.week}</Text>
+                        <View style={[styles.glucoseDeltaBadge, isTarget && styles.glucoseDeltaBadgeTarget]}>
+                          <Text style={[styles.glucoseDeltaText, isTarget && styles.glucoseDeltaTextTarget]}>
+                            {deltaLabel}
+                          </Text>
+                        </View>
                       </View>
-                      <Text style={styles.glucoseWeekText}>{g.week}</Text>
-                    </View>
-                  );
-                })}
+                    );
+                  })}
+                </View>
               </View>
             </View>
           </View>
@@ -442,9 +463,9 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
           {/* LIVE PATIENT ROSTER COMMAND CENTER */}
           <View style={styles.rosterHeaderRow}>
             <View>
-              <Text style={styles.sectionTitle}>Live Patient Roster & Meals Monitor 👥</Text>
+              <Text style={styles.sectionTitle}>Active Patient Roster & Plate Logs</Text>
               <Text style={styles.sectionSubtitle}>
-                Real-time tracking of patient meals, glycemic vitals & uploaded food plates
+                Real-time tracking of patient meals, glycemic vitals & verified food plates
               </Text>
             </View>
           </View>
@@ -469,10 +490,10 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
 
             <View style={styles.filterPillsRow}>
               {[
-                { id: 'all', label: `All (${dashboardData.patients.length}) 👥` },
-                { id: 'review_needed', label: `Review Needed (${reviewNeededCount}) 📸` },
-                { id: 'critical', label: `Critical (${criticalCount}) ⚠️` },
-                { id: 'compliant', label: 'Compliant 🟢' },
+                { id: 'all', label: `All (${dashboardData.patients.length})` },
+                { id: 'review_needed', label: `Review Needed (${reviewNeededCount})` },
+                { id: 'critical', label: `Attention (${criticalCount})` },
+                { id: 'compliant', label: 'Compliant' },
               ].map((f) => {
                 const active = statusFilter === f.id;
                 return (
@@ -517,7 +538,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
 
                     <View style={{ flex: 1, marginLeft: 10 }}>
                       <Text style={styles.patientCardName}>{patient.name}</Text>
-                      <Text style={styles.patientCardCondition}>{patient.condition} 🌿</Text>
+                      <Text style={styles.patientCardCondition}>{patient.condition}</Text>
                       <Text style={styles.patientCardMeta}>
                         {patient.age} yrs • {patient.gender} • {patient.planDuration}
                       </Text>
@@ -543,7 +564,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
                             : styles.statusPillTextCompliant,
                         ]}
                       >
-                        {isCritical ? 'Critical 🔴' : hasUnreviewedPlates ? 'Review Needed 📸' : 'Compliant 🟢'}
+                        {isCritical ? 'Attention Needed' : hasUnreviewedPlates ? 'Review Needed' : 'Compliant'}
                       </Text>
                     </View>
                   </View>
@@ -551,7 +572,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
                   {/* Meals Progress Bar */}
                   <View style={styles.patientProgressSection}>
                     <View style={styles.progressLabelRow}>
-                      <Text style={styles.progressLabel}>Today's Meals Logged 🍽️</Text>
+                      <Text style={styles.progressLabel}>Today's Meals Logged</Text>
                       <Text style={styles.progressFraction}>
                         {patient.mealsCompleted} of {patient.totalMeals} Meals ({patient.complianceRate}%)
                       </Text>
@@ -577,7 +598,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
                   <View style={styles.vitalsStrip}>
                     {patient.vitals?.fastingGlucoseMgDl && (
                       <View style={styles.vitalItem}>
-                        <Text style={styles.vitalLabel}>Fasting Glucose 🩸</Text>
+                        <Text style={styles.vitalLabel}>Fasting Glucose</Text>
                         <Text style={[styles.vitalVal, patient.vitals.fastingGlucoseMgDl > 130 && { color: COLORS.urgent }]}>
                           {patient.vitals.fastingGlucoseMgDl} mg/dL
                         </Text>
@@ -585,12 +606,12 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
                     )}
                     {patient.vitals?.currentWeightKg && (
                       <View style={styles.vitalItem}>
-                        <Text style={styles.vitalLabel}>Weight ⚖️</Text>
+                        <Text style={styles.vitalLabel}>Weight</Text>
                         <Text style={styles.vitalVal}>{patient.vitals.currentWeightKg} kg</Text>
                       </View>
                     )}
                     <View style={styles.vitalItem}>
-                      <Text style={styles.vitalLabel}>Last Logged ⏰</Text>
+                      <Text style={styles.vitalLabel}>Last Logged</Text>
                       <Text style={styles.vitalVal}>{patient.lastLoggedAt}</Text>
                     </View>
                   </View>
@@ -603,8 +624,8 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
                         onPress={() => handleOpenReview(patient)}
                         activeOpacity={0.8}
                       >
-                        <Ionicons name="camera" size={14} color={COLORS.white} />
-                        <Text style={styles.reviewPlateBtnText}>Review Uploaded Plate 📸</Text>
+                        <Ionicons name="camera-outline" size={14} color={COLORS.white} />
+                        <Text style={styles.reviewPlateBtnText}>Review Uploaded Plate</Text>
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
@@ -612,8 +633,8 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
                         onPress={() => handleOpenReview(patient)}
                         activeOpacity={0.8}
                       >
-                        <Ionicons name="nutrition" size={14} color={COLORS.forest} />
-                        <Text style={styles.viewPlanBtnText}>Prescribe Meal 🥗</Text>
+                        <Ionicons name="nutrition-outline" size={14} color={COLORS.forest} />
+                        <Text style={styles.viewPlanBtnText}>Prescribe Meal</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -640,7 +661,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
                 <View style={styles.modalHeader}>
                   <View>
                     <Text style={styles.modalPatientName}>
-                      {selectedPatient.name} • {selectedPlate?.slotTitle || "Today's Plate"} 📸
+                      {selectedPatient.name} • {selectedPlate?.slotTitle || "Today's Plate"}
                     </Text>
                     <Text style={styles.modalCondition}>{selectedPatient.condition}</Text>
                   </View>
@@ -669,31 +690,31 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
                     <View style={styles.plateChipsRow}>
                       <View style={styles.plateChip}>
                         <Text style={styles.plateChipText}>
-                          Portion: {selectedPlate?.consumedPercentage || 100}% 😋
+                          Portion: {selectedPlate?.consumedPercentage || 100}%
                         </Text>
                       </View>
                       <View style={styles.plateChip}>
                         <Text style={styles.plateChipText}>
-                          Oil: {selectedPlate?.cookingOil || 'Mustard 🫒'}
+                          Oil: {selectedPlate?.cookingOil || 'Mustard'}
                         </Text>
                       </View>
                       <View style={styles.plateChip}>
                         <Text style={styles.plateChipText}>
-                          Salt: {selectedPlate?.saltLevel || 'Low 🧂'}
+                          Salt: {selectedPlate?.saltLevel || 'Low'}
                         </Text>
                       </View>
                     </View>
 
                     {selectedPlate?.patientNote ? (
                       <View style={styles.patientNoteBox}>
-                        <Text style={styles.patientNoteLabel}>Patient Note 📝</Text>
+                        <Text style={styles.patientNoteLabel}>Patient Note</Text>
                         <Text style={styles.patientNoteText}>{selectedPlate.patientNote}</Text>
                       </View>
                     ) : null}
                   </View>
 
                   {/* Quick Remark Emojis */}
-                  <Text style={styles.inputSectionHeading}>QUICK CLINICAL FEEDBACK 🌟</Text>
+                  <Text style={styles.inputSectionHeading}>CLINICAL FEEDBACK OPTIONS</Text>
                   <View style={styles.quickChipsRow}>
                     {quickRemarkChips.map((chip) => (
                       <TouchableOpacity
@@ -718,7 +739,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
 
                   {/* Next Meal Guidance */}
                   <Text style={[styles.inputSectionHeading, { marginTop: 14 }]}>
-                    NEXT MEAL PRESCRIPTION 🥗
+                    NEXT MEAL PRESCRIPTION
                   </Text>
                   <TextInput
                     style={styles.guidanceInput}
@@ -738,8 +759,8 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
                       <ActivityIndicator color={COLORS.white} size="small" />
                     ) : (
                       <>
-                        <Ionicons name="paper-plane" size={16} color={COLORS.white} style={{ marginRight: 6 }} />
-                        <Text style={styles.submitReviewBtnText}>Send Feedback to Patient App 🚀</Text>
+                        <Ionicons name="paper-plane-outline" size={16} color={COLORS.white} style={{ marginRight: 6 }} />
+                        <Text style={styles.submitReviewBtnText}>Send Feedback to Patient App</Text>
                       </>
                     )}
                   </TouchableOpacity>
@@ -762,7 +783,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
             <View style={styles.modalDragHandle} />
 
             <View style={styles.modalHeader}>
-              <Text style={styles.modalPatientName}>Onboard New Patient 🚀</Text>
+              <Text style={styles.modalPatientName}>Onboard New Patient</Text>
               <TouchableOpacity onPress={() => setOnboardModalVisible(false)}>
                 <Ionicons name="close-circle" size={26} color={COLORS.muted} />
               </TouchableOpacity>
@@ -826,7 +847,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
                 onPress={handleOnboardSubmit}
                 activeOpacity={0.85}
               >
-                <Text style={styles.submitReviewBtnText}>Enroll Patient in Care 🌿</Text>
+                <Text style={styles.submitReviewBtnText}>Enroll Patient in Care</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -1240,12 +1261,46 @@ const styles = StyleSheet.create({
     color: COLORS.forest,
   },
 
-  // Bar Chart
+  // Bar Chart Container & Benchmark Line
+  chartWrapper: {
+    position: 'relative',
+    marginTop: 8,
+  },
+  benchmarkLine: {
+    position: 'absolute',
+    top: '18%',
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    zIndex: 1,
+    pointerEvents: 'none',
+  },
+  benchmarkDashed: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#CBD5E1',
+    borderStyle: 'dashed',
+    borderWidth: 1,
+    borderColor: '#94A3B8',
+  },
+  benchmarkLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#64748B',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    marginLeft: 8,
+  },
   barChartRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    height: 180,
+    height: 200,
     paddingTop: 16,
   },
   barCol: {
@@ -1253,38 +1308,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: '100%',
     justifyContent: 'flex-end',
+    maxWidth: 80,
   },
   barRateLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
-    color: COLORS.forest,
+    color: '#1E3A24',
     marginBottom: 6,
   },
   barTrack: {
-    width: 26,
+    width: 36,
     flex: 1,
-    backgroundColor: '#F3F4F6',
-    borderRadius: 6,
+    backgroundColor: '#F1F5F9',
+    borderRadius: 8,
     justifyContent: 'flex-end',
     overflow: 'hidden',
   },
   barFill: {
     width: '100%',
-    borderRadius: 6,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
   },
   barDayText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#4B5563',
+    color: '#334155',
     marginTop: 8,
   },
   barDayTextPeak: {
-    color: COLORS.forest,
+    color: '#1E3A24',
     fontWeight: '800',
   },
   barMealCountText: {
-    fontSize: 9,
-    color: '#9CA3AF',
+    fontSize: 10,
+    color: '#64748B',
     marginTop: 2,
   },
 
@@ -1295,7 +1352,8 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   protocolList: {
-    gap: 12,
+    gap: 14,
+    marginTop: 8,
   },
   protocolItem: {},
   protocolTopRow: {
@@ -1304,67 +1362,125 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   protocolName: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
-    color: '#111827',
+    color: '#0F172A',
   },
   protocolPct: {
     fontSize: 12,
-    fontWeight: '800',
-    color: '#4B5563',
+    fontWeight: '700',
+    color: '#475569',
   },
   protocolTrack: {
-    height: 8,
-    backgroundColor: '#F3F4F6',
-    borderRadius: 4,
+    height: 10,
+    backgroundColor: '#F1F5F9',
+    borderRadius: 5,
     overflow: 'hidden',
   },
   protocolFill: {
     height: '100%',
-    borderRadius: 4,
+    borderRadius: 5,
   },
 
-  // Fasting Glucose Chart
+  // Fasting Glucose Stepped Trend Chart
+  glucoseChartWrapper: {
+    position: 'relative',
+    marginTop: 8,
+  },
+  glucoseTargetLine: {
+    position: 'absolute',
+    top: '46%',
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    zIndex: 1,
+    pointerEvents: 'none',
+  },
+  glucoseTargetDashed: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#A7F3D0',
+    borderStyle: 'dashed',
+    borderWidth: 1,
+    borderColor: '#6EE7B7',
+  },
+  glucoseTargetLabel: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: '#059669',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+    marginLeft: 6,
+  },
   glucoseChartRow: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     alignItems: 'flex-end',
-    height: 140,
-    paddingTop: 12,
+    height: 190,
+    paddingTop: 16,
   },
   glucoseCol: {
     alignItems: 'center',
     height: '100%',
     justifyContent: 'flex-end',
     flex: 1,
+    maxWidth: 70,
   },
   glucoseValueText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#4B5563',
-    marginBottom: 6,
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  glucoseUnitText: {
+    fontSize: 9,
+    color: '#64748B',
+    marginBottom: 4,
   },
   glucoseTargetValueText: {
     color: '#059669',
     fontWeight: '800',
   },
   glucoseBarTrack: {
-    width: 14,
+    width: 28,
     flex: 1,
-    backgroundColor: '#F3F4F6',
-    borderRadius: 4,
+    backgroundColor: '#F1F5F9',
+    borderRadius: 6,
     justifyContent: 'flex-end',
     overflow: 'hidden',
   },
   glucoseBarFill: {
     width: '100%',
-    borderRadius: 4,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
   },
   glucoseWeekText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#6B7280',
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#334155',
     marginTop: 6,
+  },
+  glucoseDeltaBadge: {
+    marginTop: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: '#F1F5F9',
+  },
+  glucoseDeltaBadgeTarget: {
+    backgroundColor: '#ECFDF5',
+  },
+  glucoseDeltaText: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: '#64748B',
+  },
+  glucoseDeltaTextTarget: {
+    color: '#059669',
   },
 
   // Patient Roster Controls
