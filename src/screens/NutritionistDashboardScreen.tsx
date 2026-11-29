@@ -10,7 +10,7 @@ import {
   Modal,
   Alert,
   ActivityIndicator,
-  Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
@@ -26,10 +26,14 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
   onSwitchToPatientApp,
   onLogout,
 }) => {
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 860;
+
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState<NutritionistDashboardData>(DEFAULT_NUTRITIONIST_DASHBOARD);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'review_needed' | 'critical' | 'compliant'>('all');
+  const [activeTab, setActiveTab] = useState<'overview' | 'patients' | 'reviews' | 'analytics'>('overview');
 
   // Selected Patient for Plate Review Drawer
   const [selectedPatient, setSelectedPatient] = useState<ManagedPatient | null>(null);
@@ -66,8 +70,8 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
     if (patient.todayPlates.length > 0) {
       const unreviewed = patient.todayPlates.find((p) => !p.reviewed) || patient.todayPlates[0];
       setSelectedPlate(unreviewed);
-      setReviewRemark(unreviewed.dietitianRemark || 'Excellent plate balance! Oil and protein look on target.');
-      setNextGuidance('For dinner, have Vegetable Dalia Khichdi with low salt.');
+      setReviewRemark(unreviewed.dietitianRemark || 'Excellent plate balance! Greens and protein on target 🌟');
+      setNextGuidance('For dinner: Vegetable Dalia Khichdi with low salt.');
     } else {
       setSelectedPlate(null);
     }
@@ -76,7 +80,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
   const handleSubmitReview = async () => {
     if (!selectedPatient || !selectedPlate) return;
     if (!reviewRemark.trim()) {
-      Alert.alert('Empty Review', 'Please enter a clinical remark for the patient.');
+      Alert.alert('Empty Feedback', 'Please select or type a clinical remark.');
       return;
     }
 
@@ -88,7 +92,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
         reviewRemark.trim(),
         nextGuidance.trim()
       );
-      Alert.alert('Review Sent! 🩺', `Your clinical feedback has been sent to ${selectedPatient.name}'s app.`);
+      Alert.alert('Feedback Sent! 🩺', `Your review is now live in ${selectedPatient.name}'s app.`);
       setSelectedPatient(null);
       setSelectedPlate(null);
       loadData();
@@ -101,7 +105,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
 
   const handleOnboardSubmit = async () => {
     if (!newName.trim()) {
-      Alert.alert('Missing Name', 'Please enter patient full name.');
+      Alert.alert('Missing Name', 'Please enter patient name.');
       return;
     }
 
@@ -117,10 +121,10 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
         currentWeightKg: 65,
         targetWeightKg: 60,
       },
-      clinicalPrescriptionNotes: `Custom ${newCondition} plan assigned at ${newCalories} kcal.`,
+      clinicalPrescriptionNotes: `${newCondition} assigned at ${newCalories} kcal.`,
     });
 
-    Alert.alert('Patient Onboarded! 🎉', `${created.name} is now enrolled in Daily Drop Care.`);
+    Alert.alert('Patient Enrolled! 🎉', `${created.name} is now on Daily Drop Care.`);
     setOnboardModalVisible(false);
     setNewName('');
     setNewAge('');
@@ -145,433 +149,533 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
     return (
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color={COLORS.forest} />
-        <Text style={styles.loadingText}>Loading Nutritionist Portal...</Text>
+        <Text style={styles.loadingText}>Loading Clinical Dashboard...</Text>
       </View>
     );
   }
 
+  const quickRemarkChips = [
+    '🌟 Great balance!',
+    '🥗 Add more greens',
+    '🫒 Perfect light oil',
+    '💪 Boost protein',
+    '🥛 Hydrate more',
+  ];
+
   return (
     <View style={styles.container}>
-      {/* Top Clinical Header */}
-      <View style={styles.topHeader}>
-        <View style={styles.topHeaderLeft}>
+      {/* 1. Top Navbar Header */}
+      <View style={styles.topNavbar}>
+        {/* Left: Brand Logo + Portal Badge */}
+        <View style={styles.navLeft}>
           <Image
             source={require('../../assets/daily_drop_logo.png')}
-            style={styles.brandLogo}
+            style={styles.navBrandLogo}
             resizeMode="contain"
           />
           <View style={styles.portalTagPill}>
             <View style={styles.onlineDot} />
-            <Text style={styles.portalTagText}>DIETITIAN PORTAL</Text>
+            <Text style={styles.portalTagText}>CLINICAL PORTAL 🩺</Text>
           </View>
         </View>
 
-        <View style={styles.topHeaderRight}>
+        {/* Center: Active Patient Case Selector */}
+        <View style={styles.navCenter}>
+          <View style={styles.caseSelectorPill}>
+            <Ionicons name="person-circle-outline" size={16} color={COLORS.forest} />
+            <Text style={styles.caseSelectorText}>Case: Priya Sharma (6M) 🌿</Text>
+            <Ionicons name="chevron-down" size={14} color={COLORS.muted} style={{ marginLeft: 4 }} />
+          </View>
+        </View>
+
+        {/* Right: Actions & Profile */}
+        <View style={styles.navRight}>
           <TouchableOpacity
-            style={styles.switchAppBtn}
+            style={styles.onboardNavBtn}
+            onPress={() => setOnboardModalVisible(true)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="person-add" size={14} color={COLORS.white} />
+            <Text style={styles.onboardNavBtnText}>+ Onboard 🚀</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.switchAppNavBtn}
             onPress={onSwitchToPatientApp}
             activeOpacity={0.8}
           >
             <Ionicons name="phone-portrait-outline" size={14} color={COLORS.forest} />
-            <Text style={styles.switchAppBtnText}>Patient App View</Text>
+            <Text style={styles.switchAppNavBtnText}>Patient App 📱</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.logoutBtn} onPress={onLogout} activeOpacity={0.7}>
+          {/* Clinician Profile */}
+          <View style={styles.clinicianPill}>
+            <View style={styles.clinicianAvatar}>
+              <Text style={styles.clinicianAvatarText}>S</Text>
+            </View>
+            <View style={styles.clinicianInfoCol}>
+              <Text style={styles.clinicianName}>Dr. Shalini (Clinical RD) 🩺</Text>
+              <Text style={styles.clinicianRole}>Lead Clinical Nutritionist</Text>
+            </View>
+          </View>
+
+          <TouchableOpacity style={styles.logoutNavBtn} onPress={onLogout} activeOpacity={0.7}>
             <Ionicons name="log-out-outline" size={18} color={COLORS.muted} />
           </TouchableOpacity>
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Dietitian Bio Hero Bar */}
-        <View style={styles.dietitianHeroCard}>
-          <View style={styles.dietitianHeroRow}>
-            <View style={styles.dietitianAvatarCircle}>
-              <Text style={styles.dietitianAvatarInitials}>AG</Text>
-            </View>
-            <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={styles.dietitianGreeting}>Welcome back, Dt. Ananya 🌿</Text>
-              <Text style={styles.dietitianRole}>Senior Clinical Nutritionist • Lead Dietitian</Text>
-              <Text style={styles.dietitianDutyHours}>Active Shift: 10:00 AM – 07:00 PM • 28 Patients Active</Text>
+      {/* 2. Main Body: Sidebar (on Desktop) + Content Canvas */}
+      <View style={styles.mainBodyRow}>
+        {/* Left Sidebar (Visible on Desktop / Tablets) */}
+        {isDesktop && (
+          <View style={styles.sidebar}>
+            <Text style={styles.sidebarSectionHeading}>NUTRITIONIST SERVICES</Text>
+
+            <TouchableOpacity
+              style={[styles.sidebarItem, activeTab === 'overview' && styles.sidebarItemActive]}
+              onPress={() => setActiveTab('overview')}
+            >
+              <Ionicons
+                name="stats-chart"
+                size={16}
+                color={activeTab === 'overview' ? COLORS.white : COLORS.forest}
+              />
+              <Text style={[styles.sidebarItemText, activeTab === 'overview' && styles.sidebarItemTextActive]}>
+                Analytics & Graphs 📊
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.sidebarItem, activeTab === 'patients' && styles.sidebarItemActive]}
+              onPress={() => setActiveTab('patients')}
+            >
+              <Ionicons
+                name="people"
+                size={16}
+                color={activeTab === 'patients' ? COLORS.white : COLORS.forest}
+              />
+              <Text style={[styles.sidebarItemText, activeTab === 'patients' && styles.sidebarItemTextActive]}>
+                Patient Roster 👥
+              </Text>
+              <View style={styles.sidebarBadge}>
+                <Text style={styles.sidebarBadgeText}>{dashboardData.patients.length}</Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.sidebarItem, activeTab === 'reviews' && styles.sidebarItemActive]}
+              onPress={() => setActiveTab('reviews')}
+            >
+              <Ionicons
+                name="camera"
+                size={16}
+                color={activeTab === 'reviews' ? COLORS.white : COLORS.forest}
+              />
+              <Text style={[styles.sidebarItemText, activeTab === 'reviews' && styles.sidebarItemTextActive]}>
+                Plate Reviews 📸
+              </Text>
+              {reviewNeededCount > 0 && (
+                <View style={[styles.sidebarBadge, { backgroundColor: COLORS.orange }]}>
+                  <Text style={[styles.sidebarBadgeText, { color: COLORS.white }]}>{reviewNeededCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.sidebarItem, activeTab === 'analytics' && styles.sidebarItemActive]}
+              onPress={() => setActiveTab('analytics')}
+            >
+              <Ionicons
+                name="fitness"
+                size={16}
+                color={activeTab === 'analytics' ? COLORS.white : COLORS.forest}
+              />
+              <Text style={[styles.sidebarItemText, activeTab === 'analytics' && styles.sidebarItemTextActive]}>
+                Diets & Macros 🥗
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Content Canvas */}
+        <ScrollView style={styles.contentCanvas} contentContainerStyle={styles.canvasScrollContent}>
+          {/* Hero Greeting Bar */}
+          <View style={styles.heroCard}>
+            <View style={styles.heroLeft}>
+              <View style={styles.hubBadge}>
+                <Text style={styles.hubBadgeText}>DAILY DROP CLINICAL PRACTICE HUB 🌿</Text>
+              </View>
+              <Text style={styles.heroTitle}>Welcome, Dr. Shalini (Clinical RD) 🩺</Text>
+              <Text style={styles.heroSub}>
+                Live patient adherence monitoring, clinical plate reviews & macro adjustments.
+              </Text>
             </View>
 
             <TouchableOpacity
-              style={styles.onboardBtn}
+              style={styles.heroOnboardBtn}
               onPress={() => setOnboardModalVisible(true)}
               activeOpacity={0.85}
             >
-              <Ionicons name="person-add" size={14} color={COLORS.white} />
-              <Text style={styles.onboardBtnText}>+ Onboard</Text>
+              <Ionicons name="person-add" size={16} color={COLORS.white} />
+              <Text style={styles.heroOnboardBtnText}>+ Onboard New Patient 🚀</Text>
             </TouchableOpacity>
           </View>
-        </View>
 
-        {/* 4 Dynamic Metric KPI Cards */}
-        <View style={styles.kpiGrid}>
-          {/* Total Patients */}
-          <View style={styles.kpiCard}>
-            <View style={styles.kpiTop}>
-              <Text style={styles.kpiLabel}>ACTIVE PATIENTS</Text>
-              <View style={[styles.kpiIconWrap, { backgroundColor: '#EBF5EE' }]}>
-                <Ionicons name="people" size={16} color={COLORS.forest} />
-              </View>
-            </View>
-            <Text style={styles.kpiValue}>{dashboardData.nutritionist.totalActivePatients}</Text>
-            <Text style={styles.kpiSub}>+3 enrolled this week</Text>
-          </View>
-
-          {/* Pending Reviews */}
-          <View style={[styles.kpiCard, reviewNeededCount > 0 && styles.kpiCardAlert]}>
-            <View style={styles.kpiTop}>
-              <Text style={[styles.kpiLabel, reviewNeededCount > 0 && { color: COLORS.orangeHover }]}>
-                PENDING PLATES
-              </Text>
-              <View style={[styles.kpiIconWrap, { backgroundColor: '#FFF4EB' }]}>
-                <Ionicons name="camera" size={16} color={COLORS.orange} />
-              </View>
-            </View>
-            <Text style={[styles.kpiValue, reviewNeededCount > 0 && { color: COLORS.orangeHover }]}>
-              {reviewNeededCount}
-            </Text>
-            <Text style={styles.kpiSub}>Needs clinical feedback</Text>
-          </View>
-
-          {/* Adherence Rate */}
-          <View style={styles.kpiCard}>
-            <View style={styles.kpiTop}>
-              <Text style={styles.kpiLabel}>TODAY ADHERENCE</Text>
-              <View style={[styles.kpiIconWrap, { backgroundColor: '#F0FDF4' }]}>
-                <Ionicons name="checkmark-done-circle" size={16} color="#059669" />
-              </View>
-            </View>
-            <Text style={styles.kpiValue}>{dashboardData.nutritionist.todayAdherenceRate}%</Text>
-            <Text style={styles.kpiSub}>On-track with diet plans</Text>
-          </View>
-
-          {/* Critical Alerts */}
-          <View style={[styles.kpiCard, criticalCount > 0 && styles.kpiCardCritical]}>
-            <View style={styles.kpiTop}>
-              <Text style={[styles.kpiLabel, criticalCount > 0 && { color: COLORS.urgent }]}>
-                CRITICAL ALERTS
-              </Text>
-              <View style={[styles.kpiIconWrap, { backgroundColor: '#FEF2F2' }]}>
-                <Ionicons name="alert-circle" size={16} color={COLORS.urgent} />
-              </View>
-            </View>
-            <Text style={[styles.kpiValue, criticalCount > 0 && { color: COLORS.urgent }]}>
-              {criticalCount}
-            </Text>
-            <Text style={styles.kpiSub}>High glucose / missed meals</Text>
-          </View>
-        </View>
-
-        {/* Analytical Graphs & Charts Section */}
-        <Text style={styles.sectionHeading}>Clinical Analytics & Adherence Trends 📊</Text>
-
-        {/* Graph 1: Weekly Patient Meal Compliance Bar Chart */}
-        <View style={styles.chartCard}>
-          <View style={styles.chartHeader}>
-            <View>
-              <Text style={styles.chartTitle}>7-Day Patient Compliance Rate</Text>
-              <Text style={styles.chartSubtitle}>% of prescribed meals logged across all patients</Text>
-            </View>
-            <View style={styles.chartBadge}>
-              <Text style={styles.chartBadgeText}>Avg: 89.6%</Text>
-            </View>
-          </View>
-
-          {/* Bar Columns Container */}
-          <View style={styles.barChartContainer}>
-            {dashboardData.weeklyCompliance.map((item) => {
-              const isPeak = item.rate >= 92;
-              return (
-                <View key={item.day} style={styles.barColWrapper}>
-                  <Text style={styles.barValueText}>{item.rate}%</Text>
-                  <View style={styles.barTrack}>
-                    <View
-                      style={[
-                        styles.barFill,
-                        {
-                          height: `${item.rate}%`,
-                          backgroundColor: isPeak ? COLORS.forest : '#8EBD9D',
-                        },
-                      ]}
-                    />
-                  </View>
-                  <Text style={[styles.barDayLabel, isPeak && styles.barDayLabelPeak]}>{item.day}</Text>
-                  <Text style={styles.barSubLabel}>{item.mealsLogged}m</Text>
+          {/* 4 Clean Metric Cards (Short text, big numbers, emojis!) */}
+          <View style={styles.kpiRow}>
+            {/* Active Patients */}
+            <View style={styles.kpiCard}>
+              <View style={styles.kpiHeader}>
+                <Text style={styles.kpiLabel}>ACTIVE PATIENTS 👥</Text>
+                <View style={[styles.kpiIconWrap, { backgroundColor: '#EBF5EE' }]}>
+                  <Ionicons name="people" size={16} color={COLORS.forest} />
                 </View>
-              );
-            })}
-          </View>
-        </View>
+              </View>
+              <Text style={styles.kpiValue}>{dashboardData.nutritionist.totalActivePatients}</Text>
+              <Text style={styles.kpiSub}>On Active Care 🟢</Text>
+            </View>
 
-        {/* Graph 2: Case Mix & Glycemic Curve (2 Columns) */}
-        <View style={styles.dualGraphRow}>
-          {/* Clinical Protocol Distribution */}
-          <View style={[styles.chartCard, { flex: 1, marginRight: 8 }]}>
-            <Text style={styles.chartTitle}>Protocol Case Mix</Text>
-            <Text style={styles.chartSubtitle}>Enrolled conditions</Text>
-
-            <View style={styles.caseMixContainer}>
-              {dashboardData.conditionDistribution.map((c) => (
-                <View key={c.condition} style={styles.caseMixItem}>
-                  <View style={styles.caseMixTop}>
-                    <Text style={styles.caseMixName}>{c.condition}</Text>
-                    <Text style={styles.caseMixPct}>{c.percentage}%</Text>
-                  </View>
-                  <View style={styles.caseMixTrack}>
-                    <View
-                      style={[
-                        styles.caseMixFill,
-                        { width: `${c.percentage}%`, backgroundColor: c.color },
-                      ]}
-                    />
-                  </View>
+            {/* Meal Photos Logged */}
+            <View style={[styles.kpiCard, reviewNeededCount > 0 && styles.kpiCardAlert]}>
+              <View style={styles.kpiHeader}>
+                <Text style={[styles.kpiLabel, reviewNeededCount > 0 && { color: COLORS.orangeHover }]}>
+                  PLATES LOGGED 📸
+                </Text>
+                <View style={[styles.kpiIconWrap, { backgroundColor: '#FFF4EB' }]}>
+                  <Ionicons name="camera" size={16} color={COLORS.orange} />
                 </View>
-              ))}
+              </View>
+              <Text style={[styles.kpiValue, reviewNeededCount > 0 && { color: COLORS.orangeHover }]}>
+                {reviewNeededCount}
+              </Text>
+              <Text style={styles.kpiSub}>Verified by Clinical Team 🌟</Text>
+            </View>
+
+            {/* Avg. Adherence */}
+            <View style={styles.kpiCard}>
+              <View style={styles.kpiHeader}>
+                <Text style={styles.kpiLabel}>AVG. ADHERENCE 🎯</Text>
+                <View style={[styles.kpiIconWrap, { backgroundColor: '#F0FDF4' }]}>
+                  <Ionicons name="pulse" size={16} color="#059669" />
+                </View>
+              </View>
+              <Text style={styles.kpiValue}>{dashboardData.nutritionist.todayAdherenceRate}%</Text>
+              <Text style={styles.kpiSub}>Target Met 🚀</Text>
+            </View>
+
+            {/* Consultation Mode */}
+            <View style={styles.kpiCard}>
+              <View style={styles.kpiHeader}>
+                <Text style={styles.kpiLabel}>CONSULTATION 🩺</Text>
+                <View style={[styles.kpiIconWrap, { backgroundColor: '#EBF5EE' }]}>
+                  <Ionicons name="checkmark-circle" size={16} color={COLORS.forest} />
+                </View>
+              </View>
+              <Text style={[styles.kpiValue, { fontSize: 18, marginTop: 4 }]}>Active Online</Text>
+              <Text style={styles.kpiSub}>Certified Daily Drop Care ✅</Text>
             </View>
           </View>
 
-          {/* Fasting Glucose 6-Week Reversal Curve */}
-          <View style={[styles.chartCard, { flex: 1, marginLeft: 8 }]}>
-            <Text style={styles.chartTitle}>Fasting Glucose Curve</Text>
-            <Text style={styles.chartSubtitle}>Avg. mg/dL reduction (6-Wks)</Text>
+          {/* VISUAL ANALYTICAL GRAPHS (The core visual element requested by user!) */}
+          <Text style={styles.sectionTitle}>Interactive Analytics & Visual Charts 📊</Text>
 
-            <View style={styles.glucoseCurveContainer}>
-              {dashboardData.glucoseTrends.map((g) => {
-                const heightPct = Math.round(((g.avgGlucose - 90) / 70) * 100);
-                const isOptimal = g.avgGlucose <= 110;
+          {/* Graph 1: 7-Day Patient Compliance Bar Chart */}
+          <View style={styles.graphCard}>
+            <View style={styles.graphHeader}>
+              <View>
+                <Text style={styles.graphTitle}>7-Day Patient Meal Compliance 📊</Text>
+                <Text style={styles.graphSubtitle}>Daily percentage of prescribed meals eaten on time</Text>
+              </View>
+              <View style={styles.graphBadge}>
+                <Text style={styles.graphBadgeText}>Avg: 89.6% 🚀</Text>
+              </View>
+            </View>
+
+            {/* Big Visual Bars */}
+            <View style={styles.barChartRow}>
+              {dashboardData.weeklyCompliance.map((item) => {
+                const isPeak = item.rate >= 92;
                 return (
-                  <View key={g.week} style={styles.glucosePointCol}>
-                    <Text style={[styles.glucoseValueText, isOptimal && { color: '#059669', fontWeight: '800' }]}>
-                      {g.avgGlucose}
-                    </Text>
-                    <View style={styles.glucoseLineBarTrack}>
+                  <View key={item.day} style={styles.barCol}>
+                    <Text style={styles.barRateLabel}>{item.rate}%</Text>
+                    <View style={styles.barTrack}>
                       <View
                         style={[
-                          styles.glucoseLineBarFill,
+                          styles.barFill,
                           {
-                            height: `${heightPct}%`,
-                            backgroundColor: isOptimal ? '#059669' : COLORS.orange,
+                            height: `${item.rate}%`,
+                            backgroundColor: isPeak ? COLORS.forest : '#8EBD9D',
                           },
                         ]}
                       />
                     </View>
-                    <Text style={styles.glucoseWeekLabel}>{g.week}</Text>
+                    <Text style={[styles.barDayText, isPeak && styles.barDayTextPeak]}>{item.day}</Text>
+                    <Text style={styles.barMealCountText}>{item.mealsLogged}m 🍽️</Text>
                   </View>
                 );
               })}
             </View>
           </View>
-        </View>
 
-        {/* Live Patient Monitoring Roster */}
-        <View style={styles.rosterSectionHeader}>
-          <View>
-            <Text style={styles.sectionHeading}>Live Patient Roster & Meals Monitor 👥</Text>
-            <Text style={styles.rosterSubtitle}>
-              Real-time monitoring of daily meals, glycemic response & uploaded plates
-            </Text>
-          </View>
-        </View>
-
-        {/* Search & Filter Controls */}
-        <View style={styles.filterRow}>
-          {/* Search Box */}
-          <View style={styles.searchBar}>
-            <Ionicons name="search" size={16} color={COLORS.muted} />
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search by patient name or condition..."
-              placeholderTextColor={COLORS.subtle}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-            />
-            {searchQuery ? (
-              <TouchableOpacity onPress={() => setSearchQuery('')}>
-                <Ionicons name="close-circle" size={16} color={COLORS.muted} />
-              </TouchableOpacity>
-            ) : null}
-          </View>
-
-          {/* Filter Pills */}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterPillsScroll}>
-            {[
-              { id: 'all', label: `All (${dashboardData.patients.length})` },
-              { id: 'review_needed', label: `Needs Review (${reviewNeededCount})` },
-              { id: 'critical', label: `Critical (${criticalCount})` },
-              { id: 'compliant', label: 'Compliant' },
-            ].map((f) => {
-              const active = statusFilter === f.id;
-              return (
-                <TouchableOpacity
-                  key={f.id}
-                  style={[styles.filterPill, active && styles.filterPillActive]}
-                  onPress={() => setStatusFilter(f.id as any)}
-                  activeOpacity={0.7}
-                >
-                  <Text style={[styles.filterPillText, active && styles.filterPillTextActive]}>
-                    {f.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
-
-        {/* Patient Cards List */}
-        {filteredPatients.map((patient) => {
-          const hasUnreviewedPlates = patient.todayPlates.some((pl) => !pl.reviewed);
-          const isCritical = patient.status === 'critical';
-
-          return (
-            <View
-              key={patient.id}
-              style={[
-                styles.patientCard,
-                isCritical && styles.patientCardCriticalBorder,
-                hasUnreviewedPlates && styles.patientCardReviewBorder,
-              ]}
-            >
-              {/* Top Row: Avatar + Name + Status Pill */}
-              <View style={styles.patientTopRow}>
-                <View style={styles.patientAvatar}>
-                  <Text style={styles.patientAvatarText}>
-                    {patient.name
-                      .split(' ')
-                      .map((n) => n[0])
-                      .join('')}
-                  </Text>
-                </View>
-
-                <View style={{ flex: 1, marginLeft: 12 }}>
-                  <View style={styles.patientNameLine}>
-                    <Text style={styles.patientName}>{patient.name}</Text>
-                    <Text style={styles.patientMeta}>
-                      {patient.age}y • {patient.gender} • Blood: {patient.bloodGroup}
-                    </Text>
-                  </View>
-                  <Text style={styles.patientCondition}>{patient.condition}</Text>
-                </View>
-
-                {/* Status Badge */}
-                {isCritical ? (
-                  <View style={styles.criticalBadge}>
-                    <Ionicons name="warning" size={12} color={COLORS.urgent} />
-                    <Text style={styles.criticalBadgeText}>Alert</Text>
-                  </View>
-                ) : hasUnreviewedPlates ? (
-                  <View style={styles.reviewBadge}>
-                    <Ionicons name="time" size={12} color={COLORS.orangeHover} />
-                    <Text style={styles.reviewBadgeText}>Plate Ready</Text>
-                  </View>
-                ) : (
-                  <View style={styles.compliantBadge}>
-                    <Ionicons name="checkmark-circle" size={12} color="#059669" />
-                    <Text style={styles.compliantBadgeText}>Compliant</Text>
-                  </View>
-                )}
-              </View>
-
-              {/* Progress & Vitals Metric Row */}
-              <View style={styles.patientMetricsRow}>
-                {/* Meals Completed */}
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>MEALS LOGGED</Text>
-                  <Text style={styles.metricVal}>
-                    {patient.mealsCompleted} / {patient.totalMeals}
-                  </Text>
-                  {/* Slim progress bar */}
-                  <View style={styles.metricTrack}>
-                    <View
-                      style={[
-                        styles.metricFill,
-                        { width: `${(patient.mealsCompleted / patient.totalMeals) * 100}%` },
-                      ]}
-                    />
-                  </View>
-                </View>
-
-                {/* Vitals: Glucose or BP */}
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>
-                    {patient.vitals.fastingGlucoseMgDl ? 'FASTING GLUCOSE' : 'BLOOD PRESSURE'}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.metricVal,
-                      patient.vitals.glucoseStatus === 'Elevated' && { color: COLORS.urgent },
-                    ]}
-                  >
-                    {patient.vitals.fastingGlucoseMgDl
-                      ? `${patient.vitals.fastingGlucoseMgDl} mg/dL`
-                      : patient.vitals.bloodPressure || 'Normal'}
-                  </Text>
-                  <Text style={styles.metricSub}>
-                    {patient.vitals.glucoseStatus || 'Resting normal'}
-                  </Text>
-                </View>
-
-                {/* Current Weight */}
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>WEIGHT PROGRESS</Text>
-                  <Text style={styles.metricVal}>{patient.vitals.currentWeightKg} kg</Text>
-                  <Text style={styles.metricSub}>Goal: {patient.vitals.targetWeightKg} kg</Text>
+          {/* Graph 2 & 3: Protocol Case Mix + Fasting Glucose Trends */}
+          <View style={styles.dualChartsRow}>
+            {/* Protocol Distribution Horizontal Bars */}
+            <View style={[styles.graphCard, { flex: 1 }]}>
+              <View style={styles.graphHeader}>
+                <View>
+                  <Text style={styles.graphTitle}>Clinical Protocol Case Mix 🥗</Text>
+                  <Text style={styles.graphSubtitle}>Distribution across enrolled patient care plans</Text>
                 </View>
               </View>
 
-              {/* Prescribed clinical note preview if present */}
-              {patient.clinicalPrescriptionNotes ? (
-                <View style={styles.prescriptionNoteSnippet}>
-                  <Ionicons name="document-text-outline" size={13} color={COLORS.forestLight} />
-                  <Text style={styles.prescriptionSnippetText} numberOfLines={1}>
-                    Rx: {patient.clinicalPrescriptionNotes}
-                  </Text>
-                </View>
-              ) : null}
-
-              {/* Action Buttons Row */}
-              <View style={styles.patientActionsRow}>
-                <TouchableOpacity
-                  style={[
-                    styles.reviewPlatesBtn,
-                    hasUnreviewedPlates && styles.reviewPlatesBtnActive,
-                  ]}
-                  onPress={() => handleOpenReview(patient)}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons
-                    name="camera"
-                    size={14}
-                    color={hasUnreviewedPlates ? COLORS.white : COLORS.forest}
-                  />
-                  <Text
-                    style={[
-                      styles.reviewPlatesBtnText,
-                      hasUnreviewedPlates && styles.reviewPlatesBtnTextActive,
-                    ]}
-                  >
-                    {hasUnreviewedPlates
-                      ? `Review Uploaded Plates (${patient.todayPlates.filter((p) => !p.reviewed).length})`
-                      : 'View Patient Plates & Diet'}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.chatActionBtn}
-                  onPress={() => handleOpenReview(patient)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="chatbubbles-outline" size={16} color={COLORS.forest} />
-                </TouchableOpacity>
+              <View style={styles.protocolList}>
+                {dashboardData.conditionDistribution.map((item) => (
+                  <View key={item.condition} style={styles.protocolItem}>
+                    <View style={styles.protocolTopRow}>
+                      <Text style={styles.protocolName}>{item.condition}</Text>
+                      <Text style={styles.protocolPct}>{item.percentage}% ({item.patientCount} pts)</Text>
+                    </View>
+                    <View style={styles.protocolTrack}>
+                      <View
+                        style={[
+                          styles.protocolFill,
+                          { width: `${item.percentage}%`, backgroundColor: item.color },
+                        ]}
+                      />
+                    </View>
+                  </View>
+                ))}
               </View>
             </View>
-          );
-        })}
-      </ScrollView>
 
-      {/* Interactive Plate Review & Clinical Prescription Modal */}
+            {/* 6-Week Fasting Glucose Curve */}
+            <View style={[styles.graphCard, { flex: 1 }]}>
+              <View style={styles.graphHeader}>
+                <View>
+                  <Text style={styles.graphTitle}>6-Week Fasting Glucose Trend 📈</Text>
+                  <Text style={styles.graphSubtitle}>Average blood sugar reduction across patient cohort</Text>
+                </View>
+                <View style={[styles.graphBadge, { backgroundColor: '#F0FDF4' }]}>
+                  <Text style={[styles.graphBadgeText, { color: '#059669' }]}>-34 mg/dL 🎯</Text>
+                </View>
+              </View>
+
+              <View style={styles.glucoseChartRow}>
+                {dashboardData.glucoseTrends.map((g) => {
+                  const heightPct = Math.round(((g.avgGlucose - 90) / 60) * 100);
+                  const isTarget = g.avgGlucose <= 110;
+
+                  return (
+                    <View key={g.week} style={styles.glucoseCol}>
+                      <Text style={[styles.glucoseValueText, isTarget && styles.glucoseTargetValueText]}>
+                        {g.avgGlucose}
+                      </Text>
+                      <View style={styles.glucoseBarTrack}>
+                        <View
+                          style={[
+                            styles.glucoseBarFill,
+                            {
+                              height: `${heightPct}%`,
+                              backgroundColor: isTarget ? '#059669' : COLORS.orange,
+                            },
+                          ]}
+                        />
+                      </View>
+                      <Text style={styles.glucoseWeekText}>{g.week}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          </View>
+
+          {/* LIVE PATIENT ROSTER COMMAND CENTER */}
+          <View style={styles.rosterHeaderRow}>
+            <View>
+              <Text style={styles.sectionTitle}>Live Patient Roster & Meals Monitor 👥</Text>
+              <Text style={styles.sectionSubtitle}>
+                Real-time tracking of patient meals, glycemic vitals & uploaded food plates
+              </Text>
+            </View>
+          </View>
+
+          {/* Search & Filter Pills */}
+          <View style={styles.controlsRow}>
+            <View style={styles.searchBox}>
+              <Ionicons name="search" size={16} color={COLORS.muted} />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search patient name or protocol..."
+                placeholderTextColor={COLORS.subtle}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+              />
+              {searchQuery ? (
+                <TouchableOpacity onPress={() => setSearchQuery('')}>
+                  <Ionicons name="close-circle" size={16} color={COLORS.muted} />
+                </TouchableOpacity>
+              ) : null}
+            </View>
+
+            <View style={styles.filterPillsRow}>
+              {[
+                { id: 'all', label: `All (${dashboardData.patients.length}) 👥` },
+                { id: 'review_needed', label: `Review Needed (${reviewNeededCount}) 📸` },
+                { id: 'critical', label: `Critical (${criticalCount}) ⚠️` },
+                { id: 'compliant', label: 'Compliant 🟢' },
+              ].map((f) => {
+                const active = statusFilter === f.id;
+                return (
+                  <TouchableOpacity
+                    key={f.id}
+                    style={[styles.filterPill, active && styles.filterPillActive]}
+                    onPress={() => setStatusFilter(f.id as any)}
+                  >
+                    <Text style={[styles.filterPillText, active && styles.filterPillTextActive]}>
+                      {f.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Patients Grid */}
+          <View style={styles.patientGrid}>
+            {filteredPatients.map((patient) => {
+              const hasUnreviewedPlates = patient.todayPlates.some((pl) => !pl.reviewed);
+              const isCritical = patient.status === 'critical';
+
+              return (
+                <View
+                  key={patient.id}
+                  style={[
+                    styles.patientCard,
+                    isCritical && styles.patientCardCritical,
+                    hasUnreviewedPlates && styles.patientCardAlert,
+                  ]}
+                >
+                  <View style={styles.patientTop}>
+                    <View style={styles.patientAvatarCircle}>
+                      <Text style={styles.patientAvatarInitials}>
+                        {patient.name
+                          .split(' ')
+                          .map((n) => n[0])
+                          .join('')}
+                      </Text>
+                    </View>
+
+                    <View style={{ flex: 1, marginLeft: 10 }}>
+                      <Text style={styles.patientCardName}>{patient.name}</Text>
+                      <Text style={styles.patientCardCondition}>{patient.condition} 🌿</Text>
+                      <Text style={styles.patientCardMeta}>
+                        {patient.age} yrs • {patient.gender} • {patient.planDuration}
+                      </Text>
+                    </View>
+
+                    <View
+                      style={[
+                        styles.statusPill,
+                        isCritical
+                          ? styles.statusPillCritical
+                          : hasUnreviewedPlates
+                          ? styles.statusPillReview
+                          : styles.statusPillCompliant,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.statusPillText,
+                          isCritical
+                            ? styles.statusPillTextCritical
+                            : hasUnreviewedPlates
+                            ? styles.statusPillTextReview
+                            : styles.statusPillTextCompliant,
+                        ]}
+                      >
+                        {isCritical ? 'Critical 🔴' : hasUnreviewedPlates ? 'Review Needed 📸' : 'Compliant 🟢'}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Meals Progress Bar */}
+                  <View style={styles.patientProgressSection}>
+                    <View style={styles.progressLabelRow}>
+                      <Text style={styles.progressLabel}>Today's Meals Logged 🍽️</Text>
+                      <Text style={styles.progressFraction}>
+                        {patient.mealsCompleted} of {patient.totalMeals} Meals ({patient.complianceRate}%)
+                      </Text>
+                    </View>
+                    <View style={styles.progressBarTrack}>
+                      <View
+                        style={[
+                          styles.progressBarFill,
+                          {
+                            width: `${(patient.mealsCompleted / patient.totalMeals) * 100}%`,
+                            backgroundColor: isCritical
+                              ? COLORS.urgent
+                              : patient.mealsCompleted === patient.totalMeals
+                              ? '#059669'
+                              : COLORS.forest,
+                          },
+                        ]}
+                      />
+                    </View>
+                  </View>
+
+                  {/* Vitals Summary Strip */}
+                  <View style={styles.vitalsStrip}>
+                    {patient.vitals?.fastingGlucoseMgDl && (
+                      <View style={styles.vitalItem}>
+                        <Text style={styles.vitalLabel}>Fasting Glucose 🩸</Text>
+                        <Text style={[styles.vitalVal, patient.vitals.fastingGlucoseMgDl > 130 && { color: COLORS.urgent }]}>
+                          {patient.vitals.fastingGlucoseMgDl} mg/dL
+                        </Text>
+                      </View>
+                    )}
+                    {patient.vitals?.currentWeightKg && (
+                      <View style={styles.vitalItem}>
+                        <Text style={styles.vitalLabel}>Weight ⚖️</Text>
+                        <Text style={styles.vitalVal}>{patient.vitals.currentWeightKg} kg</Text>
+                      </View>
+                    )}
+                    <View style={styles.vitalItem}>
+                      <Text style={styles.vitalLabel}>Last Logged ⏰</Text>
+                      <Text style={styles.vitalVal}>{patient.lastLoggedAt}</Text>
+                    </View>
+                  </View>
+
+                  {/* Action Bar */}
+                  <View style={styles.patientActionRow}>
+                    {patient.todayPlates.length > 0 ? (
+                      <TouchableOpacity
+                        style={styles.reviewPlateBtn}
+                        onPress={() => handleOpenReview(patient)}
+                        activeOpacity={0.8}
+                      >
+                        <Ionicons name="camera" size={14} color={COLORS.white} />
+                        <Text style={styles.reviewPlateBtnText}>Review Uploaded Plate 📸</Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        style={styles.viewPlanBtn}
+                        onPress={() => handleOpenReview(patient)}
+                        activeOpacity={0.8}
+                      >
+                        <Ionicons name="nutrition" size={14} color={COLORS.forest} />
+                        <Text style={styles.viewPlanBtnText}>Prescribe Meal 🥗</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </ScrollView>
+      </View>
+
+      {/* 3. Interactive Plate Review Modal Drawer */}
       <Modal
         visible={!!selectedPatient}
         transparent={true}
@@ -583,130 +687,121 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
             <View style={styles.modalDragHandle} />
 
             {selectedPatient && (
-              <ScrollView showsVerticalScrollIndicator={false}>
-                {/* Header */}
-                <View style={styles.modalHeaderRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.modalPatientName}>{selectedPatient.name}</Text>
-                    <Text style={styles.modalPatientSub}>
-                      {selectedPatient.condition} • {selectedPatient.planDuration}
+              <>
+                <View style={styles.modalHeader}>
+                  <View>
+                    <Text style={styles.modalPatientName}>
+                      {selectedPatient.name} • {selectedPlate?.slotTitle || "Today's Plate"} 📸
                     </Text>
+                    <Text style={styles.modalCondition}>{selectedPatient.condition}</Text>
                   </View>
-                  <TouchableOpacity onPress={() => setSelectedPatient(null)} style={styles.modalCloseBtn}>
-                    <Ionicons name="close" size={22} color={COLORS.forest} />
+                  <TouchableOpacity onPress={() => setSelectedPatient(null)}>
+                    <Ionicons name="close-circle" size={26} color={COLORS.muted} />
                   </TouchableOpacity>
                 </View>
 
-                {/* Uploaded Meal Plate Display */}
-                {selectedPlate ? (
-                  <View style={styles.plateReviewCard}>
-                    <Text style={styles.plateReviewCardTitle}>
-                      TODAY'S UPLOADED PLATE: {selectedPlate.slotTitle.toUpperCase()}
-                    </Text>
-                    <Text style={styles.plateFoodName}>{selectedPlate.foodName}</Text>
-
-                    {selectedPlate.imageUri ? (
-                      <Image source={{ uri: selectedPlate.imageUri }} style={styles.modalPlateImage} />
-                    ) : null}
-
-                    {/* Meta stats */}
-                    <View style={styles.modalPlateMetaRow}>
-                      <View style={styles.modalPlatePill}>
-                        <Text style={styles.modalPlatePillLabel}>Portion Eaten</Text>
-                        <Text style={styles.modalPlatePillVal}>{selectedPlate.consumedPercentage}%</Text>
-                      </View>
-                      <View style={styles.modalPlatePill}>
-                        <Text style={styles.modalPlatePillLabel}>Cooking Oil</Text>
-                        <Text style={styles.modalPlatePillVal}>{selectedPlate.cookingOil}</Text>
-                      </View>
-                      <View style={styles.modalPlatePill}>
-                        <Text style={styles.modalPlatePillLabel}>Salt Level</Text>
-                        <Text style={styles.modalPlatePillVal}>{selectedPlate.saltLevel}</Text>
-                      </View>
-                    </View>
-
-                    {/* Patient's own note */}
-                    {selectedPlate.patientNote ? (
-                      <View style={styles.patientNoteCallout}>
-                        <Text style={styles.patientNoteCalloutTitle}>Patient Note:</Text>
-                        <Text style={styles.patientNoteCalloutText}>"{selectedPlate.patientNote}"</Text>
-                      </View>
-                    ) : null}
-                  </View>
-                ) : (
-                  <View style={styles.noPlatesBox}>
-                    <Ionicons name="images-outline" size={32} color={COLORS.subtle} />
-                    <Text style={styles.noPlatesTitle}>No Plate Photos Uploaded Yet Today</Text>
-                    <Text style={styles.noPlatesSub}>
-                      Patient has logged meals checkoffs. You can still send clinical guidance below.
-                    </Text>
-                  </View>
-                )}
-
-                {/* Dietitian Clinical Remark & Prescription Input */}
-                <Text style={styles.reviewInputHeading}>Clinical Feedback for Patient ✍️</Text>
-                <TextInput
-                  style={styles.reviewTextInput}
-                  value={reviewRemark}
-                  onChangeText={setReviewRemark}
-                  placeholder="Enter clinical observations, oil adjustments, or praise..."
-                  placeholderTextColor={COLORS.subtle}
-                  multiline
-                  numberOfLines={3}
-                />
-
-                <Text style={styles.reviewInputHeading}>Next Meal Clinical Prescription 🥗</Text>
-                <TextInput
-                  style={styles.reviewTextInput}
-                  value={nextGuidance}
-                  onChangeText={setNextGuidance}
-                  placeholder="e.g., Stick to Vegetable Dalia Khichdi with low salt before 8 PM..."
-                  placeholderTextColor={COLORS.subtle}
-                  multiline
-                  numberOfLines={2}
-                />
-
-                {/* Quick Presets */}
-                <View style={styles.quickPresetRow}>
-                  {[
-                    '✅ Plate Approved (100% compliant)',
-                    '🥗 Increase green veggie ratio',
-                    '💧 Drink warm jeera water',
-                    '🧂 Restrict salt tonight',
-                  ].map((preset, idx) => (
-                    <TouchableOpacity
-                      key={idx}
-                      style={styles.presetChip}
-                      onPress={() => setReviewRemark(preset)}
-                    >
-                      <Text style={styles.presetChipText}>{preset}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-
-                {/* Submit Feedback Button */}
-                <TouchableOpacity
-                  style={[styles.modalSubmitBtn, submittingReview && styles.modalSubmitBtnDisabled]}
-                  onPress={handleSubmitReview}
-                  disabled={submittingReview}
-                  activeOpacity={0.85}
-                >
-                  {submittingReview ? (
-                    <ActivityIndicator color={COLORS.white} size="small" />
+                <ScrollView showsVerticalScrollIndicator={false}>
+                  {/* Plate Image */}
+                  {selectedPlate?.imageUri ? (
+                    <Image source={{ uri: selectedPlate.imageUri }} style={styles.plateImagePreview} />
                   ) : (
-                    <View style={styles.modalSubmitRow}>
-                      <Ionicons name="checkmark-done" size={18} color={COLORS.white} />
-                      <Text style={styles.modalSubmitBtnText}>Send Clinical Feedback to Patient App 🚀</Text>
+                    <View style={styles.placeholderPlate}>
+                      <Ionicons name="restaurant" size={36} color={COLORS.muted} />
+                      <Text style={styles.placeholderPlateText}>No photo submitted for this meal yet</Text>
                     </View>
                   )}
-                </TouchableOpacity>
-              </ScrollView>
+
+                  {/* Dish & Nutritional Details */}
+                  <View style={styles.plateDetailsCard}>
+                    <Text style={styles.plateDishName}>
+                      {selectedPlate?.foodName || 'Prescribed Clinical Meal'}
+                    </Text>
+
+                    <View style={styles.plateChipsRow}>
+                      <View style={styles.plateChip}>
+                        <Text style={styles.plateChipText}>
+                          Portion: {selectedPlate?.consumedPercentage || 100}% 😋
+                        </Text>
+                      </View>
+                      <View style={styles.plateChip}>
+                        <Text style={styles.plateChipText}>
+                          Oil: {selectedPlate?.cookingOil || 'Mustard 🫒'}
+                        </Text>
+                      </View>
+                      <View style={styles.plateChip}>
+                        <Text style={styles.plateChipText}>
+                          Salt: {selectedPlate?.saltLevel || 'Low 🧂'}
+                        </Text>
+                      </View>
+                    </View>
+
+                    {selectedPlate?.patientNote ? (
+                      <View style={styles.patientNoteBox}>
+                        <Text style={styles.patientNoteLabel}>Patient Note 📝</Text>
+                        <Text style={styles.patientNoteText}>{selectedPlate.patientNote}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  {/* Quick Remark Emojis */}
+                  <Text style={styles.inputSectionHeading}>QUICK CLINICAL FEEDBACK 🌟</Text>
+                  <View style={styles.quickChipsRow}>
+                    {quickRemarkChips.map((chip) => (
+                      <TouchableOpacity
+                        key={chip}
+                        style={styles.quickChipBtn}
+                        onPress={() => setReviewRemark(chip)}
+                      >
+                        <Text style={styles.quickChipText}>{chip}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+
+                  {/* Clinical Remarks Input */}
+                  <TextInput
+                    style={styles.remarkInput}
+                    placeholder="Type clinical review for patient..."
+                    placeholderTextColor={COLORS.subtle}
+                    value={reviewRemark}
+                    onChangeText={setReviewRemark}
+                    multiline
+                  />
+
+                  {/* Next Meal Guidance */}
+                  <Text style={[styles.inputSectionHeading, { marginTop: 14 }]}>
+                    NEXT MEAL PRESCRIPTION 🥗
+                  </Text>
+                  <TextInput
+                    style={styles.guidanceInput}
+                    placeholder="e.g. Dinner: Vegetable Dalia Khichdi with low salt."
+                    placeholderTextColor={COLORS.subtle}
+                    value={nextGuidance}
+                    onChangeText={setNextGuidance}
+                  />
+
+                  <TouchableOpacity
+                    style={[styles.submitReviewBtn, submittingReview && { opacity: 0.7 }]}
+                    onPress={handleSubmitReview}
+                    disabled={submittingReview}
+                    activeOpacity={0.85}
+                  >
+                    {submittingReview ? (
+                      <ActivityIndicator color={COLORS.white} size="small" />
+                    ) : (
+                      <>
+                        <Ionicons name="paper-plane" size={16} color={COLORS.white} style={{ marginRight: 6 }} />
+                        <Text style={styles.submitReviewBtnText}>Send Feedback to Patient App 🚀</Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+                </ScrollView>
+              </>
             )}
           </View>
         </View>
       </Modal>
 
-      {/* Onboard New Patient Modal */}
+      {/* 4. Onboard New Patient Modal */}
       <Modal
         visible={onboardModalVisible}
         transparent={true}
@@ -717,92 +812,72 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
           <View style={styles.modalSheet}>
             <View style={styles.modalDragHandle} />
 
-            <View style={styles.modalHeaderRow}>
-              <View>
-                <Text style={styles.modalPatientName}>Onboard New Patient 📋</Text>
-                <Text style={styles.modalPatientSub}>Daily Drop Clinical Nutrition Network</Text>
-              </View>
-              <TouchableOpacity onPress={() => setOnboardModalVisible(false)} style={styles.modalCloseBtn}>
-                <Ionicons name="close" size={22} color={COLORS.forest} />
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalPatientName}>Onboard New Patient 🚀</Text>
+              <TouchableOpacity onPress={() => setOnboardModalVisible(false)}>
+                <Ionicons name="close-circle" size={26} color={COLORS.muted} />
               </TouchableOpacity>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false}>
-              <Text style={styles.formFieldLabel}>PATIENT FULL NAME</Text>
+              <Text style={styles.inputSectionHeading}>PATIENT FULL NAME</Text>
               <TextInput
-                style={styles.formInput}
-                placeholder="e.g. Ramesh Kulkarni"
+                style={styles.textInput}
+                placeholder="e.g. Rohan Mehra"
                 placeholderTextColor={COLORS.subtle}
                 value={newName}
                 onChangeText={setNewName}
               />
 
-              <View style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.formFieldLabel}>AGE</Text>
+                  <Text style={styles.inputSectionHeading}>AGE</Text>
                   <TextInput
-                    style={styles.formInput}
-                    placeholder="e.g. 42"
+                    style={styles.textInput}
+                    placeholder="34"
                     placeholderTextColor={COLORS.subtle}
-                    keyboardType="number-pad"
+                    keyboardType="numeric"
                     value={newAge}
                     onChangeText={setNewAge}
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.formFieldLabel}>GENDER</Text>
-                  <View style={styles.genderRow}>
-                    {['Female', 'Male'].map((g) => (
-                      <TouchableOpacity
-                        key={g}
-                        style={[styles.genderChip, newGender === g && styles.genderChipActive]}
-                        onPress={() => setNewGender(g)}
-                      >
-                        <Text style={[styles.genderChipText, newGender === g && styles.genderChipTextActive]}>
-                          {g}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
+                  <Text style={styles.inputSectionHeading}>GENDER</Text>
+                  <TextInput
+                    style={styles.textInput}
+                    placeholder="Female / Male"
+                    placeholderTextColor={COLORS.subtle}
+                    value={newGender}
+                    onChangeText={setNewGender}
+                  />
                 </View>
               </View>
 
-              <Text style={styles.formFieldLabel}>CLINICAL CONDITION / PROTOCOL</Text>
-              <View style={styles.conditionSelectorRow}>
-                {[
-                  'Diabetic Glycemic Protocol',
-                  'Weight Loss & High Protein',
-                  'PCOS & Hormonal Care',
-                  'Cardio-Protective Protocol',
-                ].map((c) => (
-                  <TouchableOpacity
-                    key={c}
-                    style={[styles.conditionChip, newCondition === c && styles.conditionChipActive]}
-                    onPress={() => setNewCondition(c)}
-                  >
-                    <Text style={[styles.conditionChipText, newCondition === c && styles.conditionChipTextActive]}>
-                      {c}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-
-              <Text style={styles.formFieldLabel}>DAILY CALORIE BUDGET</Text>
+              <Text style={[styles.inputSectionHeading, { marginTop: 12 }]}>CLINICAL PROTOCOL</Text>
               <TextInput
-                style={styles.formInput}
-                placeholder="1450 kcal"
+                style={styles.textInput}
+                placeholder="e.g. Diabetic Glycemic Protocol"
                 placeholderTextColor={COLORS.subtle}
-                keyboardType="number-pad"
+                value={newCondition}
+                onChangeText={setNewCondition}
+              />
+
+              <Text style={[styles.inputSectionHeading, { marginTop: 12 }]}>DAILY CALORIE TARGET</Text>
+              <TextInput
+                style={styles.textInput}
+                placeholder="1450"
+                placeholderTextColor={COLORS.subtle}
+                keyboardType="numeric"
                 value={newCalories}
                 onChangeText={setNewCalories}
               />
 
               <TouchableOpacity
-                style={styles.modalSubmitBtn}
+                style={[styles.submitReviewBtn, { marginTop: 20 }]}
                 onPress={handleOnboardSubmit}
                 activeOpacity={0.85}
               >
-                <Text style={styles.modalSubmitBtnText}>Enroll Patient in Care 🚀</Text>
+                <Text style={styles.submitReviewBtnText}>Enroll Patient in Care 🌿</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -815,191 +890,302 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F6F3',
+    backgroundColor: '#F7F9F6',
   },
   centerContainer: {
     flex: 1,
-    backgroundColor: '#F3F6F3',
+    backgroundColor: '#F7F9F6',
     alignItems: 'center',
     justifyContent: 'center',
   },
   loadingText: {
-    fontSize: 13,
+    marginTop: 12,
+    fontSize: 14,
     color: COLORS.forest,
     fontWeight: '700',
-    marginTop: 10,
   },
 
-  // Top Header
-  topHeader: {
-    backgroundColor: COLORS.white,
-    paddingTop: Platform.OS === 'android' ? 36 : 14,
-    paddingBottom: 12,
-    paddingHorizontal: 18,
+  // 1. Top Navbar
+  topNavbar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    shadowColor: '#000',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 6,
     elevation: 3,
   },
-  topHeaderLeft: {
+  navLeft: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  brandLogo: {
-    width: 124,
-    height: 30,
+  navBrandLogo: {
+    width: 130,
+    height: 34,
   },
   portalTagPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E8F5E9',
+    backgroundColor: '#EBF5EE',
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: 8,
-    marginLeft: 8,
+    marginLeft: 10,
   },
   onlineDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10B981',
-    marginRight: 4,
+    backgroundColor: '#16A34A',
+    marginRight: 6,
   },
   portalTagText: {
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '800',
-    color: '#065F46',
-    letterSpacing: 0.5,
+    color: COLORS.forest,
+    letterSpacing: 0.6,
   },
-  topHeaderRight: {
+  navCenter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  caseSelectorPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F3F4F6',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  caseSelectorText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#111827',
+    marginLeft: 6,
+  },
+  navRight: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  switchAppBtn: {
+  onboardNavBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ED8533',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 14,
+  },
+  onboardNavBtnText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    marginLeft: 4,
+  },
+  switchAppNavBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#EBF5EE',
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#C3E0CC',
   },
-  switchAppBtnText: {
-    fontSize: 11,
+  switchAppNavBtnText: {
+    fontSize: 12,
     fontWeight: '700',
     color: COLORS.forest,
     marginLeft: 4,
   },
-  logoutBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: '#F3F4F6',
+  clinicianPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 14,
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  clinicianAvatar: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: COLORS.forest,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  clinicianAvatarText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  clinicianInfoCol: {
+    marginLeft: 8,
+  },
+  clinicianName: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#111827',
+  },
+  clinicianRole: {
+    fontSize: 9,
+    color: '#6B7280',
+  },
+  logoutNavBtn: {
+    padding: 6,
+  },
 
-  scrollContent: {
-    padding: 16,
+  // 2. Main Body: Sidebar + Canvas
+  mainBodyRow: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  sidebar: {
+    width: 220,
+    backgroundColor: '#FFFFFF',
+    borderRightWidth: 1,
+    borderRightColor: '#E5E7EB',
+    paddingVertical: 20,
+    paddingHorizontal: 12,
+  },
+  sidebarSectionHeading: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#9CA3AF',
+    letterSpacing: 0.8,
+    marginBottom: 12,
+    paddingHorizontal: 8,
+  },
+  sidebarItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    marginBottom: 4,
+  },
+  sidebarItemActive: {
+    backgroundColor: COLORS.forest,
+  },
+  sidebarItemText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#374151',
+    marginLeft: 8,
+    flex: 1,
+  },
+  sidebarItemTextActive: {
+    color: '#FFFFFF',
+  },
+  sidebarBadge: {
+    backgroundColor: '#E5E7EB',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  sidebarBadgeText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#374151',
+  },
+
+  contentCanvas: {
+    flex: 1,
+  },
+  canvasScrollContent: {
+    padding: 20,
     paddingBottom: 40,
   },
 
-  // Dietitian Hero Card
-  dietitianHeroCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: 22,
-    padding: 16,
-    marginBottom: 16,
-    shadowColor: '#1A3020',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  dietitianHeroRow: {
+  // Hero Card
+  heroCard: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  dietitianAvatarCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: '#264329',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dietitianAvatarInitials: {
-    color: COLORS.white,
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  dietitianGreeting: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#1B3B22',
-  },
-  dietitianRole: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginTop: 1,
-  },
-  dietitianDutyHours: {
-    fontSize: 10,
-    color: '#059669',
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  onboardBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#264329',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-  },
-  onboardBtnText: {
-    color: COLORS.white,
-    fontSize: 11,
-    fontWeight: '700',
-    marginLeft: 4,
-  },
-
-  // KPI Grid
-  kpiGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 18,
-  },
-  kpiCard: {
-    width: '48.5%',
-    backgroundColor: COLORS.white,
-    borderRadius: 18,
-    padding: 14,
-    shadowColor: '#1A3020',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  kpiCardAlert: {
-    backgroundColor: '#FFFAF5',
-  },
-  kpiCardCritical: {
-    backgroundColor: '#FEF8F8',
-  },
-  kpiTop: {
-    flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 18,
+    marginBottom: 18,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  heroLeft: {
+    flex: 1,
+  },
+  hubBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#EBF5EE',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
     marginBottom: 6,
   },
+  hubBadgeText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: COLORS.forest,
+  },
+  heroTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#111827',
+  },
+  heroSub: {
+    fontSize: 12,
+    color: '#6B7280',
+    marginTop: 3,
+  },
+  heroOnboardBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ED8533',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  heroOnboardBtnText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    marginLeft: 6,
+  },
+
+  // KPI Row
+  kpiRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 20,
+  },
+  kpiCard: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  kpiCardAlert: {
+    borderColor: '#FDBA74',
+    backgroundColor: '#FFFBF5',
+  },
+  kpiHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
   kpiLabel: {
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '800',
     color: '#6B7280',
     letterSpacing: 0.6,
@@ -1007,92 +1193,94 @@ const styles = StyleSheet.create({
   kpiIconWrap: {
     width: 28,
     height: 28,
-    borderRadius: 8,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   kpiValue: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#1B3B22',
+    fontSize: 26,
+    fontWeight: '800',
+    color: '#111827',
   },
   kpiSub: {
-    fontSize: 10,
+    fontSize: 11,
     color: '#6B7280',
-    marginTop: 2,
+    marginTop: 4,
     fontWeight: '500',
   },
 
-  sectionHeading: {
+  // Graphs Section
+  sectionTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#1B3B22',
-    marginBottom: 10,
+    color: '#111827',
+    marginBottom: 4,
   },
-
-  // Chart Cards
-  chartCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: 20,
-    padding: 16,
+  sectionSubtitle: {
+    fontSize: 12,
+    color: '#6B7280',
     marginBottom: 14,
-    shadowColor: '#1A3020',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
   },
-  chartHeader: {
+  graphCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 18,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  graphHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 14,
+    justifyContent: 'space-between',
+    marginBottom: 16,
   },
-  chartTitle: {
-    fontSize: 14,
+  graphTitle: {
+    fontSize: 15,
     fontWeight: '800',
-    color: '#1B3B22',
+    color: '#111827',
   },
-  chartSubtitle: {
+  graphSubtitle: {
     fontSize: 11,
     color: '#6B7280',
-    marginTop: 1,
+    marginTop: 2,
   },
-  chartBadge: {
-    backgroundColor: '#E8F5E9',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
+  graphBadge: {
+    backgroundColor: '#EBF5EE',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
   },
-  chartBadgeText: {
-    fontSize: 10,
+  graphBadgeText: {
+    fontSize: 11,
     fontWeight: '800',
-    color: '#065F46',
+    color: COLORS.forest,
   },
 
-  // Weekly Bar Chart
-  barChartContainer: {
+  // Bar Chart
+  barChartRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    height: 130,
-    paddingTop: 10,
-    paddingBottom: 4,
+    height: 180,
+    paddingTop: 16,
   },
-  barColWrapper: {
-    alignItems: 'center',
+  barCol: {
     flex: 1,
+    alignItems: 'center',
+    height: '100%',
+    justifyContent: 'flex-end',
   },
-  barValueText: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: '#6B7280',
-    marginBottom: 4,
+  barRateLabel: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: COLORS.forest,
+    marginBottom: 6,
   },
   barTrack: {
-    width: 22,
-    height: 80,
-    backgroundColor: '#EDF2EE',
+    width: 26,
+    flex: 1,
+    backgroundColor: '#F3F4F6',
     borderRadius: 6,
     justifyContent: 'flex-end',
     overflow: 'hidden',
@@ -1101,592 +1289,491 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 6,
   },
-  barDayLabel: {
+  barDayText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#4B5563',
+    marginTop: 8,
+  },
+  barDayTextPeak: {
+    color: COLORS.forest,
+    fontWeight: '800',
+  },
+  barMealCountText: {
+    fontSize: 9,
+    color: '#9CA3AF',
+    marginTop: 2,
+  },
+
+  // Dual Charts
+  dualChartsRow: {
+    flexDirection: 'row',
+    gap: 16,
+    marginBottom: 20,
+  },
+  protocolList: {
+    gap: 12,
+  },
+  protocolItem: {},
+  protocolTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  protocolName: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  protocolPct: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#4B5563',
+  },
+  protocolTrack: {
+    height: 8,
+    backgroundColor: '#F3F4F6',
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  protocolFill: {
+    height: '100%',
+    borderRadius: 4,
+  },
+
+  // Fasting Glucose Chart
+  glucoseChartRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'flex-end',
+    height: 140,
+    paddingTop: 12,
+  },
+  glucoseCol: {
+    alignItems: 'center',
+    height: '100%',
+    justifyContent: 'flex-end',
+    flex: 1,
+  },
+  glucoseValueText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#4B5563',
+    marginBottom: 6,
+  },
+  glucoseTargetValueText: {
+    color: '#059669',
+    fontWeight: '800',
+  },
+  glucoseBarTrack: {
+    width: 14,
+    flex: 1,
+    backgroundColor: '#F3F4F6',
+    borderRadius: 4,
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+  },
+  glucoseBarFill: {
+    width: '100%',
+    borderRadius: 4,
+  },
+  glucoseWeekText: {
     fontSize: 10,
     fontWeight: '600',
     color: '#6B7280',
     marginTop: 6,
   },
-  barDayLabelPeak: {
-    color: '#1B3B22',
-    fontWeight: '800',
-  },
-  barSubLabel: {
-    fontSize: 8,
-    color: '#9CA3AF',
-    marginTop: 1,
-  },
 
-  // Dual Row
-  dualGraphRow: {
-    flexDirection: 'row',
-    marginBottom: 4,
-  },
-  caseMixContainer: {
-    marginTop: 10,
-  },
-  caseMixItem: {
-    marginBottom: 9,
-  },
-  caseMixTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 3,
-  },
-  caseMixName: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#374151',
-  },
-  caseMixPct: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#1B3B22',
-  },
-  caseMixTrack: {
-    height: 6,
-    backgroundColor: '#EDF2EE',
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  caseMixFill: {
-    height: '100%',
-    borderRadius: 3,
-  },
-
-  // Glucose Curve
-  glucoseCurveContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    height: 95,
-    marginTop: 10,
-  },
-  glucosePointCol: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  glucoseValueText: {
-    fontSize: 9,
-    fontWeight: '600',
-    color: '#6B7280',
-    marginBottom: 2,
-  },
-  glucoseLineBarTrack: {
-    width: 14,
-    height: 60,
-    backgroundColor: '#EDF2EE',
-    borderRadius: 4,
-    justifyContent: 'flex-end',
-    overflow: 'hidden',
-  },
-  glucoseLineBarFill: {
-    width: '100%',
-    borderRadius: 4,
-  },
-  glucoseWeekLabel: {
-    fontSize: 9,
-    color: '#6B7280',
-    marginTop: 4,
-    fontWeight: '600',
-  },
-
-  // Roster
-  rosterSectionHeader: {
-    marginTop: 10,
-    marginBottom: 6,
-  },
-  rosterSubtitle: {
-    fontSize: 11,
-    color: '#6B7280',
-    marginTop: 1,
-  },
-  filterRow: {
+  // Patient Roster Controls
+  rosterHeaderRow: {
+    marginTop: 8,
     marginBottom: 12,
   },
-  searchBar: {
+  controlsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.white,
-    borderRadius: 14,
+    justifyContent: 'space-between',
+    marginBottom: 16,
+    gap: 12,
+  },
+  searchBox: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
     paddingHorizontal: 12,
-    height: 42,
-    marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 2,
+    height: 40,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
   },
   searchInput: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 13,
     color: '#111827',
     marginLeft: 8,
   },
-  filterPillsScroll: {
+  filterPillsRow: {
     flexDirection: 'row',
+    gap: 8,
   },
   filterPill: {
-    backgroundColor: '#EDF2EE',
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 10,
-    marginRight: 6,
+    paddingVertical: 8,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
   },
   filterPillActive: {
-    backgroundColor: '#264329',
+    backgroundColor: COLORS.forest,
+    borderColor: COLORS.forest,
   },
   filterPillText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '700',
     color: '#4B5563',
   },
   filterPillTextActive: {
-    color: COLORS.white,
-    fontWeight: '700',
+    color: '#FFFFFF',
   },
 
-  // Patient Card
+  // Patient Cards
+  patientGrid: {
+    gap: 12,
+  },
   patientCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
     padding: 16,
-    marginBottom: 12,
-    shadowColor: '#1A3020',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
   },
-  patientCardCriticalBorder: {
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.urgent,
+  patientCardCritical: {
+    borderColor: '#FECACA',
+    backgroundColor: '#FEF2F2',
   },
-  patientCardReviewBorder: {
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.orange,
+  patientCardAlert: {
+    borderColor: '#FED7AA',
+    backgroundColor: '#FFFBF5',
   },
-  patientTopRow: {
+  patientTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
   },
-  patientAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#E8F5E9',
+  patientAvatarCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.forest,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  patientAvatarText: {
-    color: '#264329',
+  patientAvatarInitials: {
     fontSize: 14,
     fontWeight: '800',
+    color: '#FFFFFF',
   },
-  patientNameLine: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 6,
-  },
-  patientName: {
-    fontSize: 14,
+  patientCardName: {
+    fontSize: 15,
     fontWeight: '800',
-    color: '#1B3B22',
+    color: '#111827',
   },
-  patientMeta: {
-    fontSize: 11,
-    color: '#6B7280',
-  },
-  patientCondition: {
-    fontSize: 11,
-    color: COLORS.orangeHover,
+  patientCardCondition: {
+    fontSize: 12,
     fontWeight: '600',
-    marginTop: 2,
-  },
-  criticalBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FEF2F2',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  criticalBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.urgent,
-    marginLeft: 3,
-  },
-  reviewBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFF4EB',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  reviewBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.orangeHover,
-    marginLeft: 3,
-  },
-  compliantBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#ECFDF5',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  compliantBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#059669',
-    marginLeft: 3,
-  },
-
-  patientMetricsRow: {
-    flexDirection: 'row',
-    backgroundColor: '#F7FAF7',
-    borderRadius: 14,
-    padding: 10,
-    marginBottom: 10,
-  },
-  metricItem: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  metricLabel: {
-    fontSize: 8,
-    fontWeight: '800',
-    color: '#6B7280',
-    letterSpacing: 0.5,
-  },
-  metricVal: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#1B3B22',
-    marginTop: 2,
-  },
-  metricSub: {
-    fontSize: 9,
-    color: '#9CA3AF',
+    color: COLORS.forest,
     marginTop: 1,
   },
-  metricTrack: {
-    width: '70%',
-    height: 4,
-    backgroundColor: '#E5E7EB',
-    borderRadius: 2,
+  patientCardMeta: {
+    fontSize: 11,
+    color: '#6B7280',
+    marginTop: 2,
+  },
+  statusPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+  },
+  statusPillCompliant: {
+    backgroundColor: '#F0FDF4',
+  },
+  statusPillReview: {
+    backgroundColor: '#FFF4EB',
+  },
+  statusPillCritical: {
+    backgroundColor: '#FEF2F2',
+  },
+  statusPillText: {
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  statusPillTextCompliant: {
+    color: '#16A34A',
+  },
+  statusPillTextReview: {
+    color: '#EA580C',
+  },
+  statusPillTextCritical: {
+    color: '#DC2626',
+  },
+
+  // Progress Section
+  patientProgressSection: {
+    marginTop: 12,
+  },
+  progressLabelRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  progressLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#4B5563',
+  },
+  progressFraction: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: COLORS.forest,
+  },
+  progressBarTrack: {
+    height: 7,
+    backgroundColor: '#F3F4F6',
+    borderRadius: 4,
     overflow: 'hidden',
-    marginTop: 4,
   },
-  metricFill: {
+  progressBarFill: {
     height: '100%',
-    backgroundColor: '#264329',
-    borderRadius: 2,
+    borderRadius: 4,
   },
-  prescriptionNoteSnippet: {
+
+  // Vitals Strip
+  vitalsStrip: {
     flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#EDF2EE',
-    padding: 7,
-    borderRadius: 8,
-    marginBottom: 10,
+    justifyContent: 'space-between',
+    backgroundColor: '#F9FAFB',
+    borderRadius: 10,
+    padding: 10,
+    marginTop: 12,
   },
-  prescriptionSnippetText: {
+  vitalItem: {},
+  vitalLabel: {
     fontSize: 10,
-    color: '#374151',
-    marginLeft: 5,
-    flex: 1,
+    color: '#6B7280',
   },
-  patientActionsRow: {
+  vitalVal: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#111827',
+    marginTop: 1,
+  },
+
+  // Action Row
+  patientActionRow: {
+    marginTop: 12,
+  },
+  reviewPlateBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
+    backgroundColor: '#ED8533',
+    paddingVertical: 10,
+    borderRadius: 12,
   },
-  reviewPlatesBtn: {
-    flex: 1,
+  reviewPlateBtnText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    marginLeft: 6,
+  },
+  viewPlanBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#EBF5EE',
-    paddingVertical: 9,
+    paddingVertical: 10,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#C3E0CC',
   },
-  reviewPlatesBtnActive: {
-    backgroundColor: '#264329',
-  },
-  reviewPlatesBtnText: {
-    fontSize: 11,
+  viewPlanBtnText: {
+    fontSize: 13,
     fontWeight: '700',
     color: COLORS.forest,
-    marginLeft: 5,
-  },
-  reviewPlatesBtnTextActive: {
-    color: COLORS.white,
-  },
-  chatActionBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: '#EDF2EE',
-    alignItems: 'center',
-    justifyContent: 'center',
+    marginLeft: 6,
   },
 
   // Modal Sheet
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: COLORS.white,
+    backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    padding: 20,
-    paddingBottom: 36,
+    padding: 24,
     maxHeight: '90%',
   },
   modalDragHandle: {
-    width: 38,
+    width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#E0E6E1',
+    backgroundColor: '#D1D5DB',
     alignSelf: 'center',
-    marginBottom: 14,
+    marginBottom: 16,
   },
-  modalHeaderRow: {
+  modalHeader: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 14,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    marginBottom: 16,
   },
   modalPatientName: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#1B3B22',
-  },
-  modalPatientSub: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginTop: 2,
-  },
-  modalCloseBtn: {
-    padding: 4,
-  },
-
-  // Plate Review Box
-  plateReviewCard: {
-    backgroundColor: '#F9FAF9',
-    borderRadius: 16,
-    padding: 12,
-    marginBottom: 14,
-  },
-  plateReviewCardTitle: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.orangeHover,
-    letterSpacing: 0.6,
-  },
-  plateFoodName: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#1B3B22',
-    marginTop: 2,
-    marginBottom: 8,
-  },
-  modalPlateImage: {
-    width: '100%',
-    height: 180,
-    borderRadius: 14,
-    marginBottom: 10,
-  },
-  modalPlateMetaRow: {
-    flexDirection: 'row',
-    gap: 6,
-    marginBottom: 8,
-  },
-  modalPlatePill: {
-    flex: 1,
-    backgroundColor: COLORS.white,
-    padding: 6,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  modalPlatePillLabel: {
-    fontSize: 8,
-    color: '#6B7280',
-    fontWeight: '600',
-  },
-  modalPlatePillVal: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#1B3B22',
-    marginTop: 1,
-  },
-  patientNoteCallout: {
-    backgroundColor: '#EDF2EE',
-    padding: 8,
-    borderRadius: 8,
-  },
-  patientNoteCalloutTitle: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: '#065F46',
-  },
-  patientNoteCalloutText: {
-    fontSize: 11,
-    color: '#1B3B22',
-    fontStyle: 'italic',
-    marginTop: 2,
-  },
-
-  noPlatesBox: {
-    padding: 24,
-    alignItems: 'center',
-    backgroundColor: '#F9FAF9',
-    borderRadius: 16,
-    marginBottom: 14,
-  },
-  noPlatesTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#374151',
-    marginTop: 8,
-  },
-  noPlatesSub: {
-    fontSize: 11,
-    color: '#6B7280',
-    textAlign: 'center',
-    marginTop: 2,
-  },
-
-  reviewInputHeading: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: '#1B3B22',
-    marginTop: 8,
-    marginBottom: 6,
-  },
-  reviewTextInput: {
-    backgroundColor: '#F5F7F5',
-    borderRadius: 12,
-    padding: 12,
-    fontSize: 12,
     color: '#111827',
-    textAlignVertical: 'top',
-    marginBottom: 10,
   },
-  quickPresetRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
+  modalCondition: {
+    fontSize: 12,
+    color: '#6B7280',
+    marginTop: 2,
+  },
+  plateImagePreview: {
+    width: '100%',
+    height: 220,
+    borderRadius: 16,
     marginBottom: 14,
   },
-  presetChip: {
-    backgroundColor: '#EDF2EE',
+  placeholderPlate: {
+    width: '100%',
+    height: 140,
+    backgroundColor: '#F3F4F6',
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  placeholderPlateText: {
+    fontSize: 12,
+    color: '#9CA3AF',
+    marginTop: 6,
+  },
+  plateDetailsCard: {
+    backgroundColor: '#F9FAFB',
+    borderRadius: 14,
+    padding: 14,
+    marginBottom: 16,
+  },
+  plateDishName: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#111827',
+    marginBottom: 8,
+  },
+  plateChipsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  plateChip: {
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
   },
-  presetChipText: {
+  plateChipText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#374151',
+  },
+  patientNoteBox: {
+    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+  },
+  patientNoteLabel: {
     fontSize: 10,
-    fontWeight: '600',
-    color: '#065F46',
+    fontWeight: '700',
+    color: '#6B7280',
   },
-
-  modalSubmitBtn: {
-    backgroundColor: '#264329',
-    borderRadius: 14,
-    paddingVertical: 13,
-    alignItems: 'center',
-    marginTop: 8,
-    shadowColor: '#264329',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 3,
+  patientNoteText: {
+    fontSize: 12,
+    color: '#1F2937',
+    marginTop: 2,
   },
-  modalSubmitBtnDisabled: {
-    opacity: 0.6,
-  },
-  modalSubmitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  modalSubmitBtnText: {
-    color: COLORS.white,
-    fontSize: 13,
-    fontWeight: '800',
-    marginLeft: 6,
-  },
-
-  // Onboard Form
-  formFieldLabel: {
+  inputSectionHeading: {
     fontSize: 10,
     fontWeight: '800',
     color: '#6B7280',
-    letterSpacing: 0.5,
-    marginTop: 10,
-    marginBottom: 5,
+    letterSpacing: 0.8,
+    marginBottom: 6,
   },
-  formInput: {
-    backgroundColor: '#F5F7F5',
+  quickChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 10,
+  },
+  quickChipBtn: {
+    backgroundColor: '#EBF5EE',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#C3E0CC',
+  },
+  quickChipText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.forest,
+  },
+  remarkInput: {
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     borderRadius: 12,
     padding: 12,
     fontSize: 13,
     color: '#111827',
+    minHeight: 70,
+    textAlignVertical: 'top',
   },
-  genderRow: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  genderChip: {
-    flex: 1,
-    backgroundColor: '#F5F7F5',
-    paddingVertical: 12,
+  guidanceInput: {
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     borderRadius: 12,
+    padding: 12,
+    fontSize: 13,
+    color: '#111827',
+    height: 44,
+  },
+  submitReviewBtn: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ED8533',
+    height: 48,
+    borderRadius: 14,
+    marginTop: 16,
   },
-  genderChipActive: {
-    backgroundColor: '#264329',
-  },
-  genderChipText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#4B5563',
-  },
-  genderChipTextActive: {
-    color: COLORS.white,
-  },
-  conditionSelectorRow: {
-    gap: 6,
-  },
-  conditionChip: {
-    backgroundColor: '#F5F7F5',
-    padding: 10,
-    borderRadius: 10,
-  },
-  conditionChipActive: {
-    backgroundColor: '#E8F5E9',
-    borderWidth: 1.5,
-    borderColor: '#264329',
-  },
-  conditionChipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#374151',
-  },
-  conditionChipTextActive: {
-    color: '#264329',
+  submitReviewBtnText: {
+    fontSize: 14,
     fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  textInput: {
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 12,
+    padding: 12,
+    fontSize: 13,
+    color: '#111827',
   },
 });
