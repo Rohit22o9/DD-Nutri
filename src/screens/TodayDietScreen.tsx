@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Modal,
   Image,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
@@ -30,7 +29,6 @@ export const TodayDietScreen = ({ navigation }: any) => {
   const [swapModalVisible, setSwapModalVisible] = useState(false);
   const [selectedDate, setSelectedDate] = useState('28');
 
-  // Mark meal as consumed / toggle checkoff
   const toggleConsumed = (slotId: string) => {
     setMealSlots((prev) =>
       prev.map((slot) => {
@@ -74,21 +72,19 @@ export const TodayDietScreen = ({ navigation }: any) => {
   };
 
   const totalCalories = mealSlots.reduce((acc, s) => acc + s.selectedOption.macros.calories, 0);
-  const totalProtein = mealSlots.reduce((acc, s) => acc + s.selectedOption.macros.protein, 0);
   const consumedSlots = mealSlots.filter((s) => !!s.consumed);
   const loggedMealsCount = consumedSlots.length;
   const consumedCalories = consumedSlots.reduce((acc, s) => acc + s.selectedOption.macros.calories, 0);
   const adherencePercent = Math.round((loggedMealsCount / mealSlots.length) * 100);
+  const remainingCalories = Math.max(0, totalCalories - consumedCalories);
 
   return (
     <View style={styles.container}>
-      {/* Prominent, clean Daily Drop Brand Header */}
-      <Header
-        onNotificationPress={() => navigation.navigate('Feedback')}
-      />
+      {/* Brand Header */}
+      <Header onNotificationPress={() => navigation.navigate('Feedback')} />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Seamless Date Bar - No harsh outlines, soft active pill */}
+        {/* Minimal Date Bar */}
         <View style={styles.dateStrip}>
           {DATES.map((d) => {
             const isSelected = selectedDate === d.date;
@@ -101,147 +97,90 @@ export const TodayDietScreen = ({ navigation }: any) => {
               >
                 <Text style={[styles.dayText, isSelected && styles.dayTextActive]}>{d.day}</Text>
                 <Text style={[styles.dateText, isSelected && styles.dateTextActive]}>{d.date}</Text>
-                {isSelected && <View style={styles.dateDotActive} />}
               </TouchableOpacity>
             );
           })}
         </View>
 
-        {/* Clean, Airy Nutrition Summary Card - No nested boxes! */}
+        {/* Minimalist Summary Card - Removed redundant macro clutter */}
         <View style={styles.heroCard}>
           <View style={styles.heroTopRow}>
-            <View>
-              <Text style={styles.greetingTitle}>Hello, Priya 👋</Text>
-              <Text style={styles.protocolSubtitle}>Diabetic Glycemic Protocol • Day 42</Text>
-            </View>
-            <View style={styles.badgePill}>
-              <Text style={styles.badgePillText}>{loggedMealsCount}/5 Meals</Text>
-            </View>
+            <Text style={styles.greetingTitle}>Hello, Priya 👋</Text>
+            <Text style={styles.calorieHighlight}>
+              {remainingCalories} kcal left
+            </Text>
           </View>
 
-          {/* Calorie Stats & Smooth Progress Bar */}
-          <View style={styles.calorieSection}>
-            <View style={styles.calorieTextRow}>
-              <Text style={styles.consumedCalText}>
-                {consumedCalories}{' '}
-                <Text style={styles.totalCalText}>/ {totalCalories} kcal</Text>
-              </Text>
-              <Text style={styles.remainingCalText}>
-                {totalCalories - consumedCalories} kcal left
-              </Text>
-            </View>
-
-            {/* Smooth rounded bar without borders */}
-            <View style={styles.progressTrack}>
-              <View
-                style={[
-                  styles.progressFill,
-                  { width: `${Math.max(4, adherencePercent)}%` },
-                ]}
-              />
-            </View>
+          {/* Clean Progress Bar */}
+          <View style={styles.progressTrack}>
+            <View
+              style={[
+                styles.progressFill,
+                { width: `${Math.max(4, adherencePercent)}%` },
+              ]}
+            />
           </View>
 
-          {/* Clean 3-Metric Row: Spaced with subtle dividers, NO individual bordered boxes */}
-          <View style={styles.macroRow}>
-            <View style={styles.macroMetric}>
-              <Text style={[styles.macroVal, { color: COLORS.orange }]}>{totalProtein}g</Text>
-              <Text style={styles.macroLbl}>Protein Target</Text>
-            </View>
-            <View style={styles.macroDivider} />
-            <View style={styles.macroMetric}>
-              <Text style={styles.macroVal}>160g</Text>
-              <Text style={styles.macroLbl}>Carbs (Low GI)</Text>
-            </View>
-            <View style={styles.macroDivider} />
-            <View style={styles.macroMetric}>
-              <Text style={styles.macroVal}>31.3g</Text>
-              <Text style={styles.macroLbl}>Healthy Fats</Text>
-            </View>
+          <View style={styles.heroBottomRow}>
+            <Text style={styles.heroSubText}>
+              {loggedMealsCount} of {mealSlots.length} meals logged
+            </Text>
+            <Text style={styles.heroSubText}>
+              {consumedCalories} / {totalCalories} kcal
+            </Text>
           </View>
         </View>
 
-        {/* Section Header */}
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Prescribed Diet Plan</Text>
-          <Text style={styles.sectionSubCount}>{loggedMealsCount} of 5 completed</Text>
-        </View>
+        {/* Section Title - Short & Clean */}
+        <Text style={styles.sectionTitle}>Today's Meals</Text>
 
-        {/* Clean, De-cluttered Meal Cards */}
-        {mealSlots.map((slot, index) => {
+        {/* Ultra-Clean Meal Cards (Text cut by 70%) */}
+        {mealSlots.map((slot) => {
           const isConsumed = !!slot.consumed;
 
           return (
-            <View
-              key={slot.id}
-              style={[
-                styles.mealCard,
-                isConsumed && styles.mealCardDone,
-              ]}
-            >
-              {/* Card Header Row: Meal slot title + time + eaten status */}
+            <View key={slot.id} style={[styles.mealCard, isConsumed && styles.mealCardDone]}>
+              {/* Header: Slot Name + Time Window */}
               <View style={styles.mealHeader}>
                 <View style={styles.slotNameRow}>
                   <Ionicons
                     name={(slot.slotIcon as any) || 'restaurant-outline'}
-                    size={15}
+                    size={14}
                     color={COLORS.forest}
                   />
                   <Text style={styles.slotNameText}>{slot.title}</Text>
                   <Text style={styles.slotTimeText}>• {slot.timeWindow}</Text>
                 </View>
 
-                {isConsumed ? (
-                  <View style={styles.eatenPill}>
+                {isConsumed && (
+                  <View style={styles.eatenBadge}>
                     <Ionicons name="checkmark-circle" size={13} color="#059669" />
-                    <Text style={styles.eatenPillText}>Completed</Text>
+                    <Text style={styles.eatenBadgeText}>Eaten</Text>
                   </View>
-                ) : (
-                  <Text style={styles.slotOrderText}>Meal {index + 1}</Text>
                 )}
               </View>
 
-              {/* Meal Body: Photo + Dish Info */}
+              {/* Food Info: Photo + Dish + Calories/Protein */}
               <View style={styles.mealBody}>
                 {slot.selectedOption.imageUrl ? (
-                  <Image
-                    source={{ uri: slot.selectedOption.imageUrl }}
-                    style={styles.foodThumb}
-                  />
+                  <Image source={{ uri: slot.selectedOption.imageUrl }} style={styles.foodThumb} />
                 ) : (
-                  <View style={[styles.foodThumb, styles.foodThumbPlaceholder]}>
-                    <Ionicons name="restaurant" size={24} color={COLORS.muted} />
+                  <View style={[styles.foodThumb, styles.placeholderThumb]}>
+                    <Ionicons name="restaurant" size={20} color={COLORS.muted} />
                   </View>
                 )}
 
                 <View style={styles.foodDetails}>
-                  <Text style={styles.foodTitle} numberOfLines={2}>
+                  <Text style={styles.foodTitle} numberOfLines={1}>
                     {slot.selectedOption.name}
                   </Text>
-
-                  {/* Flowing clean text metadata - NO nested boxes! */}
                   <Text style={styles.foodMetaText}>
-                    {slot.selectedOption.portion}  •  {slot.selectedOption.macros.calories} kcal  •  {slot.selectedOption.macros.protein}g Protein
+                    {slot.selectedOption.macros.calories} kcal  •  {slot.selectedOption.macros.protein}g protein
                   </Text>
-
-                  {/* Soft subtle green tag if applicable */}
-                  <View style={styles.tagRow}>
-                    <View style={styles.softTag}>
-                      <Text style={styles.softTagText}>Low Glycemic Index</Text>
-                    </View>
-                  </View>
                 </View>
               </View>
 
-              {/* Gentle Clinical Note - Soft background, no heavy borders */}
-              <View style={styles.clinicalCallout}>
-                <Ionicons name="leaf" size={13} color={COLORS.forestLight} style={{ marginTop: 1 }} />
-                <Text style={styles.clinicalCalloutText}>
-                  {slot.selectedOption.clinicalNotes}
-                </Text>
-              </View>
-
-              {/* Action Buttons: Clean visual hierarchy */}
+              {/* Action Buttons: Clear primary action + icon buttons */}
               <View style={styles.mealActions}>
                 <TouchableOpacity
                   style={[styles.primaryActionBtn, isConsumed && styles.primaryActionBtnDone]}
@@ -250,31 +189,29 @@ export const TodayDietScreen = ({ navigation }: any) => {
                 >
                   <Ionicons
                     name={isConsumed ? 'checkmark-circle' : 'checkmark-circle-outline'}
-                    size={16}
+                    size={15}
                     color={isConsumed ? '#059669' : COLORS.white}
                   />
                   <Text style={[styles.primaryActionText, isConsumed && styles.primaryActionTextDone]}>
-                    {isConsumed ? 'Eaten' : 'Mark Eaten'}
+                    {isConsumed ? 'Eaten' : 'Mark as Eaten'}
                   </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={styles.subtleActionBtn}
+                  style={styles.iconBtn}
                   onPress={() => navigation.navigate('LogPlate', { preselectedSlot: slot.id })}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="camera-outline" size={15} color={COLORS.forest} />
-                  <Text style={styles.subtleActionText}>Photo</Text>
+                  <Ionicons name="camera-outline" size={17} color={COLORS.forest} />
                 </TouchableOpacity>
 
                 {slot.alternatives.length > 0 && (
                   <TouchableOpacity
-                    style={styles.swapActionBtn}
+                    style={styles.iconBtn}
                     onPress={() => handleOpenSwapModal(slot)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="swap-horizontal" size={15} color={COLORS.orangeHover} />
-                    <Text style={styles.swapActionText}>Swap</Text>
+                    <Ionicons name="swap-horizontal" size={17} color={COLORS.orangeHover} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -283,7 +220,7 @@ export const TodayDietScreen = ({ navigation }: any) => {
         })}
       </ScrollView>
 
-      {/* Dietitian-Approved Alternatives Modal */}
+      {/* Alternatives Modal */}
       <Modal
         visible={swapModalVisible}
         transparent={true}
@@ -295,10 +232,8 @@ export const TodayDietScreen = ({ navigation }: any) => {
             <View style={styles.modalDragHandle} />
             <View style={styles.modalHeaderRow}>
               <View>
-                <Text style={styles.modalTitle}>Dietitian Alternatives</Text>
-                <Text style={styles.modalSub}>
-                  For {selectedSlotForSwap?.title} • Preserves Clinical Target
-                </Text>
+                <Text style={styles.modalTitle}>Meal Alternatives</Text>
+                <Text style={styles.modalSub}>For {selectedSlotForSwap?.title}</Text>
               </View>
               <TouchableOpacity onPress={() => setSwapModalVisible(false)} style={styles.modalClose}>
                 <Ionicons name="close" size={22} color={COLORS.forest} />
@@ -308,7 +243,7 @@ export const TodayDietScreen = ({ navigation }: any) => {
             <ScrollView style={styles.modalBodyScroll} showsVerticalScrollIndicator={false}>
               {selectedSlotForSwap && (
                 <>
-                  <Text style={styles.modalSectionLabel}>CURRENT MEAL</Text>
+                  <Text style={styles.modalSectionLabel}>CURRENT</Text>
                   <View style={[styles.swapOptionCard, styles.swapOptionCardActive]}>
                     <View style={styles.swapOptionRow}>
                       {selectedSlotForSwap.selectedOption.imageUrl ? (
@@ -320,14 +255,14 @@ export const TodayDietScreen = ({ navigation }: any) => {
                       <View style={{ flex: 1, marginLeft: 10 }}>
                         <Text style={styles.swapOptionTitle}>{selectedSlotForSwap.selectedOption.name}</Text>
                         <Text style={styles.swapOptionMeta}>
-                          {selectedSlotForSwap.selectedOption.portion}  •  {selectedSlotForSwap.selectedOption.macros.calories} kcal  •  {selectedSlotForSwap.selectedOption.macros.protein}g Protein
+                          {selectedSlotForSwap.selectedOption.macros.calories} kcal • {selectedSlotForSwap.selectedOption.macros.protein}g protein
                         </Text>
                       </View>
-                      <Ionicons name="checkmark-circle" size={22} color={COLORS.forest} />
+                      <Ionicons name="checkmark-circle" size={20} color={COLORS.forest} />
                     </View>
                   </View>
 
-                  <Text style={[styles.modalSectionLabel, { marginTop: 16 }]}>APPROVED REPLACEMENTS</Text>
+                  <Text style={[styles.modalSectionLabel, { marginTop: 14 }]}>OPTIONS</Text>
                   {selectedSlotForSwap.alternatives.map((alt) => (
                     <TouchableOpacity
                       key={alt.id}
@@ -342,17 +277,12 @@ export const TodayDietScreen = ({ navigation }: any) => {
                         <View style={{ flex: 1, marginLeft: 10 }}>
                           <Text style={styles.swapOptionTitle}>{alt.name}</Text>
                           <Text style={styles.swapOptionMeta}>
-                            {alt.portion}  •  {alt.macros.calories} kcal  •  {alt.macros.protein}g Protein
+                            {alt.macros.calories} kcal • {alt.macros.protein}g protein
                           </Text>
                         </View>
                         <View style={styles.selectPill}>
                           <Text style={styles.selectPillText}>Select</Text>
                         </View>
-                      </View>
-                      <Text style={styles.swapOptionDesc}>{alt.description}</Text>
-                      <View style={styles.swapOptionBenefit}>
-                        <Ionicons name="shield-checkmark" size={12} color={COLORS.forestLight} />
-                        <Text style={styles.swapOptionBenefitText}>{alt.clinicalNotes}</Text>
                       </View>
                     </TouchableOpacity>
                   ))}
@@ -373,36 +303,30 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 16,
-    paddingBottom: 36,
+    paddingBottom: 32,
   },
 
-  // Date Strip - soft pills, no borders
+  // Minimal Date Strip
   dateStrip: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 16,
+    marginBottom: 14,
   },
   dateItem: {
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: 7,
     paddingHorizontal: 10,
-    borderRadius: 14,
+    borderRadius: 12,
     minWidth: 46,
-    backgroundColor: 'transparent',
   },
   dateItemActive: {
     backgroundColor: COLORS.forest,
-    shadowColor: COLORS.forest,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 3,
   },
   dayText: {
     fontSize: 10,
     fontWeight: '700',
     color: COLORS.muted,
-    marginBottom: 3,
+    marginBottom: 2,
   },
   dayTextActive: {
     color: '#D1E7D6',
@@ -415,163 +339,87 @@ const styles = StyleSheet.create({
   dateTextActive: {
     color: COLORS.white,
   },
-  dateDotActive: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: COLORS.orange,
-    marginTop: 3,
-  },
 
-  // Clean Hero Summary Card (Zero border lines)
+  // Minimalist Hero Card
   heroCard: {
     backgroundColor: COLORS.white,
-    borderRadius: 20,
-    padding: 18,
-    marginBottom: 18,
-    shadowColor: '#1A3020',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
-  },
-  heroTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-  greetingTitle: {
-    fontSize: 19,
-    fontWeight: '800',
-    color: COLORS.forest,
-  },
-  protocolSubtitle: {
-    fontSize: 12,
-    color: COLORS.muted,
-    fontWeight: '500',
-    marginTop: 2,
-  },
-  badgePill: {
-    backgroundColor: '#EBF5EE',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
-  },
-  badgePillText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: COLORS.forestLight,
-  },
-
-  calorieSection: {
-    marginBottom: 16,
-  },
-  calorieTextRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    marginBottom: 8,
-  },
-  consumedCalText: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: COLORS.forest,
-  },
-  totalCalText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: COLORS.muted,
-  },
-  remainingCalText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.orangeHover,
-  },
-
-  progressTrack: {
-    height: 8,
-    backgroundColor: '#EEF4EF',
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: COLORS.forest,
-    borderRadius: 4,
-  },
-
-  // Macro Row with clean dividers (no boxes!)
-  macroRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#F0F4F0',
-  },
-  macroMetric: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  macroVal: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: COLORS.forest,
-  },
-  macroLbl: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: COLORS.muted,
-    marginTop: 2,
-  },
-  macroDivider: {
-    width: 1,
-    height: 22,
-    backgroundColor: '#E8EFE9',
-  },
-
-  // Section Title
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-    paddingHorizontal: 4,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: COLORS.forest,
-    letterSpacing: 0.2,
-  },
-  sectionSubCount: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.muted,
-  },
-
-  // Meal Card - Soft, Modern, Borderless
-  mealCard: {
-    backgroundColor: COLORS.white,
     borderRadius: 18,
-    padding: 14,
-    marginBottom: 14,
+    padding: 16,
+    marginBottom: 16,
     shadowColor: '#1A3020',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.04,
     shadowRadius: 8,
     elevation: 2,
   },
+  heroTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  greetingTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: COLORS.forest,
+  },
+  calorieHighlight: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: COLORS.orangeHover,
+  },
+  progressTrack: {
+    height: 7,
+    backgroundColor: '#EEF4EF',
+    borderRadius: 4,
+    overflow: 'hidden',
+    marginBottom: 8,
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: COLORS.forest,
+    borderRadius: 4,
+  },
+  heroBottomRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  heroSubText: {
+    fontSize: 11,
+    color: COLORS.muted,
+    fontWeight: '600',
+  },
+
+  // Section Title
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.forest,
+    marginBottom: 10,
+    paddingHorizontal: 2,
+  },
+
+  // Ultra-Clean Meal Card
+  mealCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    padding: 13,
+    marginBottom: 11,
+    shadowColor: '#1A3020',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
   mealCardDone: {
-    backgroundColor: '#FCFEFB',
+    backgroundColor: '#FAFDFB',
   },
 
   mealHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
   },
   slotNameRow: {
     flexDirection: 'row',
@@ -581,7 +429,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '800',
     color: COLORS.forest,
-    marginLeft: 6,
+    marginLeft: 5,
   },
   slotTimeText: {
     fontSize: 11,
@@ -589,24 +437,19 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginLeft: 4,
   },
-  eatenPill: {
+  eatenBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#ECFDF5',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 8,
   },
-  eatenPillText: {
+  eatenBadgeText: {
     fontSize: 10,
     fontWeight: '700',
     color: '#059669',
     marginLeft: 3,
-  },
-  slotOrderText: {
-    fontSize: 11,
-    color: COLORS.muted,
-    fontWeight: '600',
   },
 
   mealBody: {
@@ -615,12 +458,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   foodThumb: {
-    width: 68,
-    height: 68,
-    borderRadius: 14,
+    width: 52,
+    height: 52,
+    borderRadius: 12,
     backgroundColor: '#F0F4F0',
   },
-  foodThumbPlaceholder: {
+  placeholderThumb: {
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -632,48 +475,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '800',
     color: COLORS.forest,
-    lineHeight: 18,
   },
   foodMetaText: {
     fontSize: 11,
     color: COLORS.muted,
     fontWeight: '600',
-    marginTop: 4,
-  },
-  tagRow: {
-    flexDirection: 'row',
-    marginTop: 5,
-  },
-  softTag: {
-    backgroundColor: '#EBF5EE',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  softTagText: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: COLORS.forestLight,
+    marginTop: 3,
   },
 
-  clinicalCallout: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: '#F6FAF7',
-    padding: 8,
-    borderRadius: 10,
-    marginBottom: 12,
-  },
-  clinicalCalloutText: {
-    fontSize: 11,
-    color: COLORS.forestDark,
-    lineHeight: 15,
-    marginLeft: 6,
-    flex: 1,
-    fontWeight: '500',
-  },
-
-  // Action Buttons - Clean hierarchy, no harsh borders
+  // Actions Row: 1 Primary button + 2 simple icon buttons
   mealActions: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -684,8 +494,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.forest,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
     borderRadius: 10,
     flex: 1,
   },
@@ -693,7 +503,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ECFDF5',
   },
   primaryActionText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
     color: COLORS.white,
     marginLeft: 5,
@@ -701,38 +511,16 @@ const styles = StyleSheet.create({
   primaryActionTextDone: {
     color: '#059669',
   },
-
-  subtleActionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  iconBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     backgroundColor: '#F0F5F1',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-  },
-  subtleActionText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.forest,
-    marginLeft: 4,
-  },
-
-  swapActionBtn: {
-    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF4EB',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-  },
-  swapActionText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.orangeHover,
-    marginLeft: 4,
+    justifyContent: 'center',
   },
 
-  // Modal Sheet
+  // Modal
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.4)',
@@ -740,11 +528,11 @@ const styles = StyleSheet.create({
   },
   modalSheet: {
     backgroundColor: COLORS.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    maxHeight: '85%',
-    padding: 20,
-    paddingBottom: 32,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    maxHeight: '80%',
+    padding: 18,
+    paddingBottom: 28,
   },
   modalDragHandle: {
     width: 36,
@@ -752,26 +540,26 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: '#E0E6E1',
     alignSelf: 'center',
-    marginBottom: 14,
+    marginBottom: 12,
   },
   modalHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 14,
+    alignItems: 'center',
+    marginBottom: 12,
     paddingBottom: 10,
     borderBottomWidth: 1,
     borderBottomColor: '#F0F4F0',
   },
   modalTitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '800',
     color: COLORS.forest,
   },
   modalSub: {
-    fontSize: 12,
+    fontSize: 11,
     color: COLORS.muted,
-    marginTop: 2,
+    marginTop: 1,
   },
   modalClose: {
     padding: 4,
@@ -780,18 +568,17 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   modalSectionLabel: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '800',
     color: COLORS.muted,
     letterSpacing: 0.5,
     marginBottom: 8,
   },
-
   swapOptionCard: {
     backgroundColor: '#F7F9F6',
-    borderRadius: 14,
-    padding: 12,
-    marginBottom: 10,
+    borderRadius: 12,
+    padding: 10,
+    marginBottom: 8,
   },
   swapOptionCardActive: {
     backgroundColor: '#EBF5EE',
@@ -801,9 +588,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   swapFoodThumb: {
-    width: 48,
-    height: 48,
-    borderRadius: 10,
+    width: 42,
+    height: 42,
+    borderRadius: 8,
   },
   swapOptionTitle: {
     fontSize: 13,
@@ -811,40 +598,20 @@ const styles = StyleSheet.create({
     color: COLORS.forest,
   },
   swapOptionMeta: {
-    fontSize: 11,
+    fontSize: 10,
     color: COLORS.orangeHover,
     fontWeight: '600',
     marginTop: 2,
   },
-  swapOptionDesc: {
-    fontSize: 11,
-    color: COLORS.dark,
-    lineHeight: 16,
-    marginTop: 6,
-  },
-  swapOptionBenefit: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
-    padding: 6,
-    borderRadius: 8,
-    marginTop: 6,
-  },
-  swapOptionBenefitText: {
-    fontSize: 10,
-    color: COLORS.forestDark,
-    marginLeft: 6,
-    fontWeight: '500',
-  },
   selectPill: {
     backgroundColor: COLORS.orange,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 8,
   },
   selectPillText: {
     color: COLORS.white,
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '800',
   },
 });
