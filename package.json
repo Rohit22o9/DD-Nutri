@@ -9,7 +9,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "dev": "expo start --web",
-    "build": "expo export --platform web --output-dir dist && node -e \"const fs=require('fs'); let h=fs.readFileSync('dist/index.html','utf8'); h=h.replace(/src=\\\"\\//g, 'src=\\\"./').replace(/href=\\\"\\//g, 'href=\\\"./'); fs.writeFileSync('dist/index.html', h);\"",
+    "build": "expo export --platform web --output-dir dist && node -e \"const fs=require('fs'); let h=fs.readFileSync('dist/index.html','utf8'); h=h.replace(/src=\\\"\\//g, 'src=\\\"./').replace(/href=\\\"\\//g, 'href=\\\"./'); fs.writeFileSync('dist/index.html', h); fs.writeFileSync('dist/.nojekyll', '');\"",
     "build:apk": "eas build -p android --profile preview",
     "check-types": "tsc --noEmit"
   },

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
@@ -22,6 +22,26 @@ export default function App() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
+        // Direct web link support for Clinical Nutritionist Dashboard
+        if (Platform.OS === 'web' && typeof window !== 'undefined') {
+          const search = window.location.search || '';
+          const hash = window.location.hash || '';
+          if (search.includes('nutritionist') || search.includes('dashboard') || hash.includes('nutritionist') || hash.includes('dashboard')) {
+            const nutriProfile = {
+              id: 'DD-RD-402',
+              name: 'Dt. Ananya Gupta, M.Sc.',
+              role: 'nutritionist' as const,
+              qualification: 'Senior Clinical Nutritionist • Lead Dietitian',
+            };
+            setToken('dd_nutri_jwt_token_nutritionist_99182');
+            setProfile(nutriProfile);
+            setIsNutritionistMode(true);
+            setShowSplash(false);
+            setLoading(false);
+            return;
+          }
+        }
+
         const storedToken = await storage.getAuthToken();
         const storedProfile = await storage.getProfile();
         if (storedToken && storedProfile) {
