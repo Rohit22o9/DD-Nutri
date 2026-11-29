@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
@@ -71,116 +70,128 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Hero Calorie Balance Card */}
-        <View style={styles.calorieBalanceCard}>
-          <View style={styles.balanceTop}>
+        {/* Clean Hero Calorie Balance Card (No borders) */}
+        <View style={styles.heroCard}>
+          <View style={styles.heroTop}>
             <View>
-              <Text style={styles.balanceTag}>DAILY CALORIE TARGET</Text>
-              <Text style={styles.balanceBigNumber}>
-                {loggedCalories} <Text style={styles.balanceTotal}>/ {currentCalories} kcal</Text>
+              <Text style={styles.sectionOverline}>DAILY BUDGET</Text>
+              <Text style={styles.heroNumber}>
+                {loggedCalories} <Text style={styles.heroTotal}>/ {currentCalories} kcal</Text>
               </Text>
-              <Text style={styles.balanceRemaining}>
-                {currentCalories - loggedCalories} kcal remaining for dinner & snacks
+              <Text style={styles.heroRemaining}>
+                {currentCalories - loggedCalories} kcal remaining today
               </Text>
             </View>
 
-            <View style={styles.donutGauge}>
-              <Text style={styles.donutGaugeText}>{caloriePct}%</Text>
-              <Text style={styles.donutGaugeSub}>Used</Text>
+            <View style={styles.pctBadge}>
+              <Text style={styles.pctBadgeText}>{caloriePct}%</Text>
+              <Text style={styles.pctBadgeSub}>Logged</Text>
             </View>
           </View>
 
-          {/* Calorie Progress Bar */}
+          {/* Smooth Calorie Bar */}
           <View style={styles.calTrackBg}>
             <View style={[styles.calTrackFill, { width: `${caloriePct}%` }]} />
           </View>
         </View>
 
-        {/* Dynamic Protein Target Tuner (20g vs 25g) */}
-        <View style={styles.sectionCard}>
-          <View style={styles.cardHeaderRow}>
-            <View>
-              <Text style={styles.cardTitle}>TARGET PROTEIN / MEAL</Text>
-              <Text style={styles.cardSubtitle}>
-                Calibrated to trigger muscle protein synthesis & stabilize glucose.
-              </Text>
-            </View>
-            <View style={styles.presetBadge}>
-              <Text style={styles.presetBadgeText}>{proteinPerMeal}g Mode</Text>
-            </View>
+        {/* Protein Target Segmented Control (Replaces 2 huge boxed cards) */}
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <Text style={styles.cardTitle}>Protein per Meal Target</Text>
+            <Text style={styles.cardSubtitle}>
+              Calibrated to preserve muscle & optimize glucose stability
+            </Text>
           </View>
 
-          <View style={styles.tunerOptionRow}>
+          {/* iOS Style Smooth Segmented Tab */}
+          <View style={styles.segmentedControl}>
             <TouchableOpacity
-              style={[styles.tunerCard, proteinPerMeal === 20 && styles.tunerCardActive]}
+              style={[
+                styles.segmentItem,
+                proteinPerMeal === 20 && styles.segmentItemActive,
+              ]}
               onPress={() => handleToggleProteinTarget(20)}
               activeOpacity={0.8}
             >
-              <View style={styles.tunerCardHeader}>
-                <Text style={[styles.tunerTitle, proteinPerMeal === 20 && styles.tunerTitleActive]}>
-                  20g Standard
-                </Text>
-                {proteinPerMeal === 20 && (
-                  <Ionicons name="checkmark-circle" size={18} color={COLORS.white} />
-                )}
-              </View>
-              <Text style={[styles.tunerDesc, proteinPerMeal === 20 && styles.tunerDescActive]}>
-                Clinical baseline for diabetes & moderate sedentary days. Daily: 75g.
+              <Text
+                style={[
+                  styles.segmentText,
+                  proteinPerMeal === 20 && styles.segmentTextActive,
+                ]}
+              >
+                20g Standard
+              </Text>
+              <Text
+                style={[
+                  styles.segmentSubText,
+                  proteinPerMeal === 20 && styles.segmentSubTextActive,
+                ]}
+              >
+                75g Daily Target
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.tunerCard, proteinPerMeal === 25 && styles.tunerCardActive]}
+              style={[
+                styles.segmentItem,
+                proteinPerMeal === 25 && styles.segmentItemActive,
+              ]}
               onPress={() => handleToggleProteinTarget(25)}
               activeOpacity={0.8}
             >
-              <View style={styles.tunerCardHeader}>
-                <Text style={[styles.tunerTitle, proteinPerMeal === 25 && styles.tunerTitleActive]}>
-                  25g Athletic
-                </Text>
-                {proteinPerMeal === 25 && (
-                  <Ionicons name="checkmark-circle" size={18} color={COLORS.white} />
-                )}
-              </View>
-              <Text style={[styles.tunerDesc, proteinPerMeal === 25 && styles.tunerDescActive]}>
-                Elevated leucine spike for brisk walking or resistance days. Daily: 95g.
+              <Text
+                style={[
+                  styles.segmentText,
+                  proteinPerMeal === 25 && styles.segmentTextActive,
+                ]}
+              >
+                25g Athletic
+              </Text>
+              <Text
+                style={[
+                  styles.segmentSubText,
+                  proteinPerMeal === 25 && styles.segmentSubTextActive,
+                ]}
+              >
+                95g Daily Target
               </Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Portion Scaling Multiplier */}
-        <View style={styles.sectionCard}>
+        {/* Portion Scaling Control */}
+        <View style={styles.card}>
           <View style={styles.cardHeaderRow}>
             <View>
-              <Text style={styles.cardTitle}>PORTION SCALING SLIDER</Text>
+              <Text style={styles.cardTitle}>Portion Scaling</Text>
               <Text style={styles.cardSubtitle}>
-                Scale all prescribed meals dynamically to adjust satiety and calories:
+                Scale meal sizes dynamically based on daily appetite
               </Text>
             </View>
-            <Text style={styles.multiplierBadge}>{portionScale.toFixed(2)}x</Text>
+            <View style={styles.scaleMultiplierPill}>
+              <Text style={styles.scaleMultiplierText}>{portionScale.toFixed(2)}x</Text>
+            </View>
           </View>
 
-          <View style={styles.scaleButtonsRow}>
+          {/* Minimalist Horizontal Pill Strip */}
+          <View style={styles.portionPillsRow}>
             {[
-              { scale: 0.8, label: '0.8x Lighter', sub: '-20% Cal' },
-              { scale: 1.0, label: '1.0x Prescribed', sub: 'Standard' },
-              { scale: 1.2, label: '1.2x Generous', sub: '+20% Cal' },
-              { scale: 1.5, label: '1.5x Athletic', sub: 'High Fuel' },
+              { scale: 0.8, label: '0.8x Light' },
+              { scale: 1.0, label: '1.0x Normal' },
+              { scale: 1.2, label: '1.2x Generous' },
+              { scale: 1.5, label: '1.5x Athletic' },
             ].map((item) => {
               const active = portionScale === item.scale;
               return (
                 <TouchableOpacity
                   key={item.scale}
-                  style={[styles.scalePill, active && styles.scalePillActive]}
+                  style={[styles.portionPill, active && styles.portionPillActive]}
                   onPress={() => setPortionScale(item.scale)}
-                  activeOpacity={0.8}
+                  activeOpacity={0.7}
                 >
-                  <Text style={[styles.scalePillTitle, active && styles.scalePillTitleActive]}>
+                  <Text style={[styles.portionPillText, active && styles.portionPillTextActive]}>
                     {item.label}
-                  </Text>
-                  <Text style={[styles.scalePillSub, active && styles.scalePillSubActive]}>
-                    {item.sub}
                   </Text>
                 </TouchableOpacity>
               );
@@ -188,18 +199,15 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
           </View>
         </View>
 
-        {/* Live Macro Breakdown Gauges */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.cardTitle}>LIVE MACRONUTRIENT ALLOCATION</Text>
+        {/* Live Macronutrient Allocation */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Live Macro Breakdown</Text>
 
           {/* Protein Bar */}
-          <View style={styles.macroTrackItem}>
-            <View style={styles.macroTrackTop}>
-              <View style={styles.macroLabelWithIcon}>
-                <Ionicons name="fitness" size={16} color={COLORS.orange} />
-                <Text style={styles.macroNameText}>Protein</Text>
-              </View>
-              <Text style={[styles.macroProgressNumbers, { color: COLORS.orangeHover }]}>
+          <View style={styles.macroItemRow}>
+            <View style={styles.macroItemHeader}>
+              <Text style={styles.macroName}>Protein</Text>
+              <Text style={[styles.macroAmount, { color: COLORS.orange }]}>
                 {loggedProtein}g / {currentProteinGrams}g ({proteinPct}%)
               </Text>
             </View>
@@ -209,13 +217,10 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
           </View>
 
           {/* Carbs Bar */}
-          <View style={styles.macroTrackItem}>
-            <View style={styles.macroTrackTop}>
-              <View style={styles.macroLabelWithIcon}>
-                <Ionicons name="nutrition" size={16} color="#D97706" />
-                <Text style={styles.macroNameText}>Carbohydrates (Low GI)</Text>
-              </View>
-              <Text style={styles.macroProgressNumbers}>
+          <View style={styles.macroItemRow}>
+            <View style={styles.macroItemHeader}>
+              <Text style={styles.macroName}>Carbohydrates (Low GI)</Text>
+              <Text style={styles.macroAmount}>
                 {loggedCarbs}g / {currentCarbsGrams}g ({carbsPct}%)
               </Text>
             </View>
@@ -225,13 +230,10 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
           </View>
 
           {/* Healthy Fats Bar */}
-          <View style={styles.macroTrackItem}>
-            <View style={styles.macroTrackTop}>
-              <View style={styles.macroLabelWithIcon}>
-                <Ionicons name="leaf" size={16} color={COLORS.forest} />
-                <Text style={styles.macroNameText}>Healthy Fats (MUFA)</Text>
-              </View>
-              <Text style={styles.macroProgressNumbers}>
+          <View style={styles.macroItemRow}>
+            <View style={styles.macroItemHeader}>
+              <Text style={styles.macroName}>Healthy Fats (MUFA / Seeds)</Text>
+              <Text style={styles.macroAmount}>
                 {loggedFats}g / {currentFatsGrams}g ({fatsPct}%)
               </Text>
             </View>
@@ -240,50 +242,47 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
             </View>
           </View>
 
-          {/* Dietary Fiber */}
-          <View style={styles.fiberBox}>
-            <Ionicons name="shield-checkmark" size={16} color="#059669" />
-            <View style={{ marginLeft: 8, flex: 1 }}>
-              <Text style={styles.fiberTitle}>Prebiotic Dietary Fiber: {currentFiberGrams}g Target</Text>
-              <Text style={styles.fiberSub}>
-                15g soluble fiber from methi seeds, jowar bran, and lentils acts as an active glucose absorption buffer.
-              </Text>
-            </View>
+          {/* Dietary Fiber note - soft callout */}
+          <View style={styles.fiberCallout}>
+            <Ionicons name="leaf" size={14} color="#059669" />
+            <Text style={styles.fiberText}>
+              Prebiotic Fiber Target: <Text style={{ fontWeight: '700' }}>{currentFiberGrams}g</Text> from methi, jowar & greens.
+            </Text>
           </View>
         </View>
 
-        {/* Interactive Hydration Tracker */}
-        <View style={styles.sectionCard}>
+        {/* Hydration Tracker - Clean & Intuitive */}
+        <View style={styles.card}>
           <View style={styles.cardHeaderRow}>
             <View>
-              <Text style={styles.cardTitle}>HYDRATION TRACKER</Text>
+              <Text style={styles.cardTitle}>Daily Hydration</Text>
               <Text style={styles.cardSubtitle}>
-                Goal: 8 glasses (2,000 ml) • Keeps metabolic rate and kidneys primed
+                Goal: 8 glasses (2,000 ml)
               </Text>
             </View>
-            <View style={styles.waterBadge}>
-              <Ionicons name="water" size={16} color={COLORS.blue} />
-              <Text style={styles.waterBadgeText}>{waterGlasses * 250} / 2000 ml</Text>
+            <View style={styles.waterVolumePill}>
+              <Ionicons name="water" size={14} color={COLORS.blue} />
+              <Text style={styles.waterVolumeText}>{waterGlasses * 250} ml</Text>
             </View>
           </View>
 
-          {/* 8 Clickable Glass Icons */}
-          <View style={styles.glassContainer}>
+          {/* 8 Clean Water Droplet Icons - Not rigid bordered boxes! */}
+          <View style={styles.dropletsRow}>
             {Array.from({ length: 8 }).map((_, idx) => {
               const isFilled = idx < waterGlasses;
               return (
                 <TouchableOpacity
                   key={idx}
-                  style={[styles.glassTouch, isFilled && styles.glassTouchFilled]}
+                  style={styles.dropletTouch}
                   onPress={() => handleUpdateWater(idx + 1 === waterGlasses ? -1 : 1)}
                   activeOpacity={0.7}
                 >
                   <Ionicons
                     name={isFilled ? 'water' : 'water-outline'}
-                    size={22}
-                    color={isFilled ? COLORS.blue : COLORS.subtle}
+                    size={28}
+                    color={isFilled ? COLORS.blue : '#D1D5DB'}
                   />
-                  <Text style={[styles.glassNumber, isFilled && styles.glassNumberFilled]}>
+                  <Text style={[styles.dropletLabel, isFilled && styles.dropletLabelFilled]}>
                     #{idx + 1}
                   </Text>
                 </TouchableOpacity>
@@ -291,32 +290,35 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
             })}
           </View>
 
-          <View style={styles.waterQuickBar}>
+          {/* Quick Add Pills */}
+          <View style={styles.waterActionsRow}>
             <TouchableOpacity
-              style={styles.waterQuickBtn}
+              style={styles.waterAddBtn}
               onPress={() => handleUpdateWater(1)}
               activeOpacity={0.8}
             >
-              <Ionicons name="add" size={18} color={COLORS.blue} />
-              <Text style={styles.waterQuickText}>+1 Glass (250ml)</Text>
+              <Ionicons name="add" size={16} color={COLORS.blue} />
+              <Text style={styles.waterAddBtnText}>+1 Glass (250ml)</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.waterQuickBtn, { backgroundColor: '#DBEAFE' }]}
+              style={[styles.waterAddBtn, { backgroundColor: '#E0EEFF' }]}
               onPress={() => handleUpdateWater(2)}
               activeOpacity={0.8}
             >
-              <Ionicons name="flash" size={16} color={COLORS.blue} />
-              <Text style={styles.waterQuickText}>+2 Glasses (500ml)</Text>
+              <Ionicons name="flash" size={14} color={COLORS.blue} />
+              <Text style={styles.waterAddBtnText}>+2 Glasses</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.waterRemoveBtn}
-              onPress={() => handleUpdateWater(-1)}
-              disabled={waterGlasses === 0}
-            >
-              <Text style={styles.waterRemoveText}>- Remove</Text>
-            </TouchableOpacity>
+            {waterGlasses > 0 && (
+              <TouchableOpacity
+                style={styles.waterMinusBtn}
+                onPress={() => handleUpdateWater(-1)}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.waterMinusBtnText}>Undo</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </ScrollView>
@@ -327,340 +329,296 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.cream,
+    backgroundColor: '#F7F9F6',
   },
   scrollContent: {
     padding: 16,
-    paddingBottom: 32,
+    paddingBottom: 36,
   },
-  calorieBalanceCard: {
+
+  // Hero Card
+  heroCard: {
     backgroundColor: COLORS.white,
     borderRadius: 20,
     padding: 18,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
+    shadowColor: '#1A3020',
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowRadius: 10,
+    elevation: 2,
   },
-  balanceTop: {
+  heroTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 14,
   },
-  balanceTag: {
+  sectionOverline: {
     fontSize: 10,
     fontWeight: '800',
     color: COLORS.muted,
     letterSpacing: 0.8,
     marginBottom: 2,
   },
-  balanceBigNumber: {
-    fontSize: 26,
+  heroNumber: {
+    fontSize: 24,
     fontWeight: '900',
     color: COLORS.forest,
   },
-  balanceTotal: {
-    fontSize: 14,
+  heroTotal: {
+    fontSize: 13,
     color: COLORS.muted,
     fontWeight: '600',
   },
-  balanceRemaining: {
+  heroRemaining: {
     fontSize: 11,
     color: COLORS.orangeHover,
     fontWeight: '700',
     marginTop: 2,
   },
-  donutGauge: {
-    width: 66,
-    height: 66,
-    borderRadius: 33,
-    backgroundColor: COLORS.mintSubtle,
-    borderWidth: 3,
-    borderColor: COLORS.forest,
+  pctBadge: {
+    backgroundColor: '#EBF5EE',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 14,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  donutGaugeText: {
+  pctBadgeText: {
     fontSize: 16,
     fontWeight: '900',
     color: COLORS.forest,
   },
-  donutGaugeSub: {
-    fontSize: 8,
+  pctBadgeSub: {
+    fontSize: 9,
     color: COLORS.muted,
     fontWeight: '700',
   },
   calTrackBg: {
-    height: 10,
-    backgroundColor: COLORS.mintSubtle,
-    borderRadius: 5,
+    height: 8,
+    backgroundColor: '#EEF4EF',
+    borderRadius: 4,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
   },
   calTrackFill: {
     height: '100%',
     backgroundColor: COLORS.forest,
-    borderRadius: 5,
+    borderRadius: 4,
   },
-  sectionCard: {
+
+  // Standard Card - Clean, Soft Shadow, No Hard Borders
+  card: {
     backgroundColor: COLORS.white,
-    borderRadius: 20,
+    borderRadius: 18,
     padding: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    marginBottom: 14,
+    shadowColor: '#1A3020',
+    shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.04,
-    shadowRadius: 6,
+    shadowRadius: 8,
     elevation: 2,
+  },
+  cardHeader: {
+    marginBottom: 12,
   },
   cardHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 14,
+    alignItems: 'center',
+    marginBottom: 12,
   },
   cardTitle: {
-    fontSize: 13,
-    fontWeight: '900',
+    fontSize: 14,
+    fontWeight: '800',
     color: COLORS.forest,
-    letterSpacing: 0.5,
   },
   cardSubtitle: {
     fontSize: 11,
     color: COLORS.muted,
     marginTop: 2,
-    maxWidth: '85%',
-    lineHeight: 15,
   },
-  presetBadge: {
-    backgroundColor: COLORS.orangeLight,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#F9CCA5',
-  },
-  presetBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.orangeHover,
-  },
-  tunerOptionRow: {
+
+  // Segmented Control
+  segmentedControl: {
     flexDirection: 'row',
-    gap: 10,
+    backgroundColor: '#F0F4F0',
+    borderRadius: 12,
+    padding: 3,
   },
-  tunerCard: {
+  segmentItem: {
     flex: 1,
-    backgroundColor: COLORS.cream,
-    borderRadius: 14,
-    padding: 12,
-    borderWidth: 1.5,
-    borderColor: COLORS.mintBorder,
-  },
-  tunerCardActive: {
-    backgroundColor: COLORS.forest,
-    borderColor: COLORS.forest,
-  },
-  tunerCardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    paddingVertical: 10,
     alignItems: 'center',
-    marginBottom: 6,
+    borderRadius: 10,
   },
-  tunerTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: COLORS.forest,
+  segmentItemActive: {
+    backgroundColor: COLORS.white,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    elevation: 2,
   },
-  tunerTitleActive: {
-    color: COLORS.white,
-  },
-  tunerDesc: {
-    fontSize: 10,
+  segmentText: {
+    fontSize: 12,
+    fontWeight: '700',
     color: COLORS.muted,
-    lineHeight: 14,
   },
-  tunerDescActive: {
-    color: '#D1E7DD',
+  segmentTextActive: {
+    color: COLORS.forest,
+    fontWeight: '800',
   },
-  multiplierBadge: {
-    fontSize: 14,
-    fontWeight: '900',
+  segmentSubText: {
+    fontSize: 10,
+    color: COLORS.subtle,
+    marginTop: 2,
+  },
+  segmentSubTextActive: {
+    color: COLORS.orangeHover,
+    fontWeight: '600',
+  },
+
+  // Portion Scaling Pill Selector
+  scaleMultiplierPill: {
+    backgroundColor: '#FFF4EB',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  scaleMultiplierText: {
+    fontSize: 12,
+    fontWeight: '800',
     color: COLORS.orangeHover,
   },
-  scaleButtonsRow: {
+  portionPillsRow: {
     flexDirection: 'row',
     gap: 8,
   },
-  scalePill: {
+  portionPill: {
     flex: 1,
-    backgroundColor: COLORS.cream,
-    paddingVertical: 10,
-    borderRadius: 12,
+    paddingVertical: 9,
+    borderRadius: 10,
+    backgroundColor: '#F0F4F0',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
   },
-  scalePillActive: {
-    backgroundColor: COLORS.mint,
-    borderColor: COLORS.forest,
-    borderWidth: 1.5,
+  portionPillActive: {
+    backgroundColor: COLORS.forest,
   },
-  scalePillTitle: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.forest,
-  },
-  scalePillTitleActive: {
-    color: COLORS.forestDark,
-  },
-  scalePillSub: {
-    fontSize: 9,
-    color: COLORS.muted,
-    marginTop: 2,
-  },
-  scalePillSubActive: {
-    color: COLORS.forestLight,
+  portionPillText: {
+    fontSize: 11,
     fontWeight: '700',
+    color: COLORS.muted,
   },
-  macroTrackItem: {
-    marginBottom: 14,
+  portionPillTextActive: {
+    color: COLORS.white,
   },
-  macroTrackTop: {
+
+  // Live Macros
+  macroItemRow: {
+    marginTop: 12,
+  },
+  macroItemHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 5,
   },
-  macroLabelWithIcon: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  macroNameText: {
+  macroName: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '700',
     color: COLORS.forest,
-    marginLeft: 6,
   },
-  macroProgressNumbers: {
+  macroAmount: {
     fontSize: 11,
-    fontWeight: '800',
-    color: COLORS.forest,
+    fontWeight: '700',
+    color: COLORS.muted,
   },
   macroBarBg: {
-    height: 10,
-    backgroundColor: COLORS.mintSubtle,
-    borderRadius: 5,
+    height: 7,
+    backgroundColor: '#EEF4EF',
+    borderRadius: 4,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
   },
   macroBarFill: {
     height: '100%',
-    borderRadius: 5,
+    borderRadius: 4,
   },
-  fiberBox: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: '#ECFDF5',
-    borderRadius: 12,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
-    marginTop: 4,
-  },
-  fiberTitle: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#065F46',
-  },
-  fiberSub: {
-    fontSize: 10,
-    color: '#047857',
-    marginTop: 2,
-    lineHeight: 14,
-  },
-  waterBadge: {
+  fiberCallout: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.blueBg,
+    backgroundColor: '#F0FDF4',
+    padding: 10,
+    borderRadius: 10,
+    marginTop: 14,
+  },
+  fiberText: {
+    fontSize: 11,
+    color: '#065F46',
+    marginLeft: 6,
+    flex: 1,
+  },
+
+  // Hydration
+  waterVolumePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EFF6FF',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
-    borderWidth: 1,
-    borderColor: COLORS.blueBorder,
   },
-  waterBadgeText: {
+  waterVolumeText: {
     fontSize: 11,
     fontWeight: '800',
     color: COLORS.blue,
     marginLeft: 4,
   },
-  glassContainer: {
+  dropletsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginVertical: 14,
-  },
-  glassTouch: {
-    width: 38,
-    height: 52,
-    borderRadius: 10,
-    backgroundColor: COLORS.cream,
     alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
+    paddingVertical: 10,
   },
-  glassTouchFilled: {
-    backgroundColor: COLORS.blueBg,
-    borderColor: COLORS.blueBorder,
+  dropletTouch: {
+    alignItems: 'center',
   },
-  glassNumber: {
-    fontSize: 8,
-    color: COLORS.muted,
-    fontWeight: '700',
-    marginTop: 2,
+  dropletLabel: {
+    fontSize: 9,
+    fontWeight: '600',
+    color: COLORS.subtle,
+    marginTop: 3,
   },
-  glassNumberFilled: {
+  dropletLabelFilled: {
     color: COLORS.blue,
-    fontWeight: '800',
+    fontWeight: '700',
   },
-  waterQuickBar: {
+  waterActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    marginTop: 10,
   },
-  waterQuickBtn: {
+  waterAddBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.blueBg,
+    backgroundColor: '#EFF6FF',
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 10,
-    borderWidth: 1,
-    borderColor: COLORS.blueBorder,
   },
-  waterQuickText: {
+  waterAddBtnText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '700',
     color: COLORS.blue,
     marginLeft: 4,
   },
-  waterRemoveBtn: {
-    padding: 8,
+  waterMinusBtn: {
+    paddingVertical: 8,
+    paddingHorizontal: 10,
     marginLeft: 'auto',
   },
-  waterRemoveText: {
+  waterMinusBtnText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.muted,
+    fontWeight: '600',
+    color: COLORS.subtle,
   },
 });

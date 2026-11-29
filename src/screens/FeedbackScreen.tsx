@@ -45,7 +45,7 @@ export const FeedbackScreen = ({ navigation }: any) => {
       const res = await mobileNutritionApi.sendDietitianQuestion(questionText.trim());
       Alert.alert('Question Sent! 📩', res.message);
       setQuestionText('');
-    } catch (err: any) {
+    } catch {
       Alert.alert('Error', 'Unable to send question right now. Please try again.');
     } finally {
       setSending(false);
@@ -67,23 +67,22 @@ export const FeedbackScreen = ({ navigation }: any) => {
     <View style={styles.container}>
       <Header
         title="Dietitian Care Feed"
-        subtitle="Direct Clinical Remarks & Audio Guidance"
+        subtitle="Direct Clinical Guidance & Q&A"
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Pinned "Next Meal Clinical Prescription" Banner */}
+        {/* Pinned Clinical Prescription Banner - Clean, Warm, Borderless */}
         <View style={styles.prescriptionCard}>
           <View style={styles.prescriptionHeader}>
             <View style={styles.rxBadge}>
               <Text style={styles.rxBadgeText}>Rx</Text>
             </View>
-            <View style={{ flex: 1, marginLeft: 8 }}>
-              <Text style={styles.prescriptionLabel}>TONIGHT'S CLINICAL PRESCRIPTION</Text>
+            <View style={{ flex: 1, marginLeft: 10 }}>
+              <Text style={styles.prescriptionLabel}>Tonight's Clinical Prescription</Text>
               <Text style={styles.prescriptionSub}>Light Digestive Dinner (07:30 PM - 08:30 PM)</Text>
             </View>
-            <View style={styles.verifiedTag}>
-              <Ionicons name="shield-checkmark" size={14} color={COLORS.forest} />
-              <Text style={styles.verifiedTagText}>Active</Text>
+            <View style={styles.activePill}>
+              <Text style={styles.activePillText}>Active</Text>
             </View>
           </View>
 
@@ -96,7 +95,7 @@ export const FeedbackScreen = ({ navigation }: any) => {
           </View>
         </View>
 
-        {/* Assigned Clinical Nutritionist Profile */}
+        {/* Dietitian Header Profile Card */}
         <View style={styles.dietitianProfileCard}>
           <View style={styles.dietitianAvatar}>
             <Text style={styles.avatarInitials}>AG</Text>
@@ -106,19 +105,19 @@ export const FeedbackScreen = ({ navigation }: any) => {
               <Text style={styles.dietitianName}>Dt. Ananya Gupta</Text>
               <View style={styles.onlineBadge}>
                 <View style={styles.onlineDot} />
-                <Text style={styles.onlineText}>Available</Text>
+                <Text style={styles.onlineText}>Online</Text>
               </View>
             </View>
             <Text style={styles.dietitianDegree}>Senior Clinical Nutritionist • Daily Drop Care</Text>
-            <Text style={styles.consultHours}>Consultation: Mon - Sat (10:00 AM - 07:00 PM)</Text>
+            <Text style={styles.consultHours}>Available Mon - Sat (10:00 AM - 07:00 PM)</Text>
           </View>
         </View>
 
-        {/* Ask Question to RD */}
+        {/* Ask Question Card */}
         <View style={styles.askSectionCard}>
-          <Text style={styles.askSectionTitle}>Ask Dt. Ananya a Clinical Question</Text>
+          <Text style={styles.askSectionTitle}>Ask Dt. Ananya a Question</Text>
           <Text style={styles.askSectionSub}>
-            Direct response within 2 hours • Reviewed by certified clinical staff
+            Direct response within 2 hours
           </Text>
 
           {/* Quick Prompt Pills */}
@@ -128,6 +127,7 @@ export const FeedbackScreen = ({ navigation }: any) => {
                 key={idx}
                 style={styles.promptPill}
                 onPress={() => handleQuickPrompt(prompt)}
+                activeOpacity={0.7}
               >
                 <Text style={styles.promptPillText}>{prompt}</Text>
               </TouchableOpacity>
@@ -138,7 +138,7 @@ export const FeedbackScreen = ({ navigation }: any) => {
             style={styles.askTextInput}
             value={questionText}
             onChangeText={setQuestionText}
-            placeholder="Type your question or query..."
+            placeholder="Type your question or diet query..."
             placeholderTextColor={COLORS.subtle}
             multiline
             numberOfLines={3}
@@ -154,15 +154,15 @@ export const FeedbackScreen = ({ navigation }: any) => {
               <ActivityIndicator color={COLORS.white} size="small" />
             ) : (
               <View style={styles.sendBtnRow}>
-                <Ionicons name="paper-plane" size={16} color={COLORS.white} />
-                <Text style={styles.sendBtnText}>Submit Question to Dietitian</Text>
+                <Ionicons name="paper-plane" size={15} color={COLORS.white} />
+                <Text style={styles.sendBtnText}>Submit to Dietitian</Text>
               </View>
             )}
           </TouchableOpacity>
         </View>
 
         {/* Clinical Review History Feed */}
-        <Text style={styles.feedHeader}>PAST MEAL REVIEWS & REMARKS</Text>
+        <Text style={styles.feedHeader}>Past Meal Reviews</Text>
 
         {feedbacks.map((item) => {
           const isPositive = item.sentiment === 'positive';
@@ -182,12 +182,11 @@ export const FeedbackScreen = ({ navigation }: any) => {
                 <Text style={styles.feedbackTime}>{item.timestamp}</Text>
               </View>
 
-              {/* Meal Photo Thumbnail if present */}
               {item.mealPhotoUri ? (
                 <View style={styles.feedbackPhotoRow}>
                   <Image source={{ uri: item.mealPhotoUri }} style={styles.feedbackPhotoThumb} />
                   <View style={styles.photoVerifiedBadge}>
-                    <Ionicons name="shield-checkmark" size={12} color={COLORS.forest} />
+                    <Ionicons name="shield-checkmark" size={12} color="#059669" />
                     <Text style={styles.photoVerifiedText}>Plate Verified</Text>
                   </View>
                 </View>
@@ -198,8 +197,8 @@ export const FeedbackScreen = ({ navigation }: any) => {
               {/* Audio Note Bar */}
               {item.audioNoteDuration ? (
                 <View style={styles.audioNoteBar}>
-                  <TouchableOpacity style={styles.playBtn}>
-                    <Ionicons name="play" size={14} color={COLORS.white} />
+                  <TouchableOpacity style={styles.playBtn} activeOpacity={0.8}>
+                    <Ionicons name="play" size={13} color={COLORS.white} />
                   </TouchableOpacity>
                   <View style={{ flex: 1, marginLeft: 10 }}>
                     <Text style={styles.audioTitle}>Dietitian Voice Guidance Note</Text>
@@ -211,9 +210,9 @@ export const FeedbackScreen = ({ navigation }: any) => {
               {/* Next Meal Action */}
               {item.nextMealGuidance ? (
                 <View style={styles.nextStepBox}>
-                  <Ionicons name="bulb-outline" size={15} color={COLORS.forestLight} />
+                  <Ionicons name="bulb-outline" size={14} color={COLORS.forestLight} />
                   <Text style={styles.nextStepText}>
-                    <Text style={{ fontWeight: '800' }}>Next Step: </Text>
+                    <Text style={{ fontWeight: '700' }}>Next Step: </Text>
                     {item.nextMealGuidance}
                   </Text>
                 </View>
@@ -231,23 +230,22 @@ export const FeedbackScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.cream,
+    backgroundColor: '#F7F9F6',
   },
   scrollContent: {
     padding: 16,
-    paddingBottom: 32,
+    paddingBottom: 36,
   },
+
   prescriptionCard: {
     backgroundColor: COLORS.white,
     borderRadius: 20,
-    padding: 16,
+    padding: 18,
     marginBottom: 16,
-    borderWidth: 1.5,
-    borderColor: '#F9CCA5',
     shadowColor: COLORS.orange,
-    shadowOffset: { width: 0, height: 3 },
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
-    shadowRadius: 8,
+    shadowRadius: 10,
     elevation: 3,
   },
   prescriptionHeader: {
@@ -270,30 +268,24 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   prescriptionLabel: {
-    fontSize: 11,
-    fontWeight: '900',
-    color: COLORS.orangeHover,
-    letterSpacing: 0.5,
+    fontSize: 13,
+    fontWeight: '800',
+    color: COLORS.forest,
   },
   prescriptionSub: {
-    fontSize: 10,
+    fontSize: 11,
     color: COLORS.muted,
   },
-  verifiedTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.mint,
+  activePill: {
+    backgroundColor: '#EBF5EE',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
   },
-  verifiedTagText: {
+  activePillText: {
     fontSize: 10,
     fontWeight: '800',
-    color: COLORS.forest,
-    marginLeft: 3,
+    color: COLORS.forestLight,
   },
   prescriptionBody: {
     fontSize: 13,
@@ -307,9 +299,10 @@ const styles = StyleSheet.create({
   },
   doctorSign: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     color: COLORS.muted,
   },
+
   dietitianProfileCard: {
     backgroundColor: COLORS.white,
     borderRadius: 18,
@@ -317,13 +310,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
+    shadowColor: '#1A3020',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
   dietitianAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: COLORS.forest,
     alignItems: 'center',
     justifyContent: 'center',
@@ -331,8 +327,8 @@ const styles = StyleSheet.create({
   },
   avatarInitials: {
     color: COLORS.white,
-    fontSize: 17,
-    fontWeight: '900',
+    fontSize: 15,
+    fontWeight: '800',
   },
   dietitianInfo: {
     flex: 1,
@@ -343,8 +339,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   dietitianName: {
-    fontSize: 15,
-    fontWeight: '900',
+    fontSize: 14,
+    fontWeight: '800',
     color: COLORS.forest,
   },
   onlineBadge: {
@@ -369,21 +365,25 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   consultHours: {
-    fontSize: 9,
+    fontSize: 10,
     color: COLORS.subtle,
     marginTop: 2,
   },
+
   askSectionCard: {
     backgroundColor: COLORS.white,
-    borderRadius: 20,
+    borderRadius: 18,
     padding: 16,
     marginBottom: 20,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
+    shadowColor: '#1A3020',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
   askSectionTitle: {
     fontSize: 14,
-    fontWeight: '900',
+    fontWeight: '800',
     color: COLORS.forest,
   },
   askSectionSub: {
@@ -396,13 +396,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   promptPill: {
-    backgroundColor: COLORS.cream,
+    backgroundColor: '#F0F5F1',
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 7,
     borderRadius: 10,
     marginRight: 8,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
   },
   promptPillText: {
     fontSize: 11,
@@ -410,20 +408,19 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   askTextInput: {
-    backgroundColor: COLORS.cream,
+    backgroundColor: '#F7FAF7',
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
     padding: 12,
     fontSize: 12,
     color: COLORS.dark,
     marginBottom: 12,
     textAlignVertical: 'top',
+    minHeight: 56,
   },
   sendBtn: {
     backgroundColor: COLORS.forest,
     borderRadius: 12,
-    height: 46,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -436,28 +433,27 @@ const styles = StyleSheet.create({
   },
   sendBtnText: {
     color: COLORS.white,
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '800',
     marginLeft: 6,
   },
+
   feedHeader: {
-    fontSize: 11,
-    fontWeight: '900',
-    color: COLORS.muted,
-    letterSpacing: 1,
+    fontSize: 13,
+    fontWeight: '800',
+    color: COLORS.forest,
     marginBottom: 12,
+    paddingHorizontal: 4,
   },
   feedbackCard: {
     backgroundColor: COLORS.white,
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowColor: '#1A3020',
+    shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.04,
-    shadowRadius: 5,
+    shadowRadius: 8,
     elevation: 2,
   },
   feedbackTop: {
@@ -486,52 +482,50 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   feedbackPhotoThumb: {
-    width: 60,
-    height: 60,
+    width: 54,
+    height: 54,
     borderRadius: 10,
     marginRight: 10,
   },
   photoVerifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.mint,
+    backgroundColor: '#ECFDF5',
     paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingVertical: 3,
     borderRadius: 6,
   },
   photoVerifiedText: {
     fontSize: 10,
     fontWeight: '700',
-    color: COLORS.forest,
+    color: '#059669',
     marginLeft: 4,
   },
   feedbackMessage: {
     fontSize: 13,
     color: COLORS.dark,
-    lineHeight: 19,
+    lineHeight: 18,
     marginBottom: 10,
   },
   audioNoteBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.mintSubtle,
+    backgroundColor: '#F0F5F1',
     borderRadius: 10,
     padding: 8,
     marginBottom: 10,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
   },
   playBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: COLORS.forest,
     alignItems: 'center',
     justifyContent: 'center',
   },
   audioTitle: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '700',
     color: COLORS.forest,
   },
   audioDuration: {
@@ -541,12 +535,10 @@ const styles = StyleSheet.create({
   nextStepBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: COLORS.mintSubtle,
+    backgroundColor: '#F6FAF7',
     borderRadius: 8,
     padding: 8,
     marginBottom: 8,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
   },
   nextStepText: {
     fontSize: 11,

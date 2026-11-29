@@ -97,15 +97,15 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
       <Header title="Clinical Profile" subtitle="Patient Health & Security Vault" />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Digital Clinical Health Card */}
+        {/* Digital Clinical Passport Card - Clean, premium, borderless */}
         <View style={styles.healthCard}>
           <View style={styles.cardHeader}>
             <View>
               <Text style={styles.cardOrg}>DAILY DROP CARE NETWORK</Text>
-              <Text style={styles.cardTitle}>CLINICAL NUTRITION PASSPORT</Text>
+              <Text style={styles.cardTitle}>Clinical Nutrition Passport</Text>
             </View>
             <View style={styles.qrBadge}>
-              <Ionicons name="qr-code-outline" size={24} color={COLORS.forest} />
+              <Ionicons name="qr-code-outline" size={22} color={COLORS.forest} />
             </View>
           </View>
 
@@ -116,7 +116,7 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
             <View style={styles.cardPatientDetails}>
               <Text style={styles.patientFullName}>{profile.name}</Text>
               <Text style={styles.patientMeta}>
-                {profile.age} yrs • {profile.gender} • Blood Group: {profile.bloodGroup}
+                {profile.age} yrs • {profile.gender} • Blood: {profile.bloodGroup}
               </Text>
               <View style={styles.idChip}>
                 <Text style={styles.idChipText}>ID: #{profile.id.toUpperCase()}</Text>
@@ -126,57 +126,57 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
 
           <View style={styles.cardBottomRow}>
             <View>
-              <Text style={styles.cardBottomLabel}>ACTIVE PROTOCOL</Text>
+              <Text style={styles.cardBottomLabel}>Active Protocol</Text>
               <Text style={styles.cardBottomValue}>{profile.targetCondition}</Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <Text style={styles.cardBottomLabel}>CARE DURATION</Text>
+              <Text style={styles.cardBottomLabel}>Duration</Text>
               <Text style={styles.cardBottomValue}>{profile.planDuration}</Text>
             </View>
           </View>
         </View>
 
-        {/* Clinical Vitals & Weight Loss Tracker */}
-        <View style={styles.sectionContainer}>
-          <Text style={styles.sectionTitle}>LATEST RECORDED HEALTH VITALS</Text>
+        {/* Clinical Health Vitals */}
+        <View style={styles.card}>
+          <Text style={styles.cardHeading}>Latest Recorded Vitals</Text>
 
           <View style={styles.vitalsRow}>
             {/* Fasting Glucose */}
-            <View style={styles.vitalCard}>
-              <View style={styles.vitalIconTop}>
-                <Ionicons name="water-outline" size={16} color={COLORS.orange} />
-                <View style={styles.vitalStatusDot} />
+            <View style={styles.vitalItem}>
+              <View style={styles.vitalIconRow}>
+                <Ionicons name="water-outline" size={15} color={COLORS.orange} />
+                <View style={styles.vitalDot} />
               </View>
               <Text style={styles.vitalValue}>{profile.vitals.fastingGlucoseMgDl}</Text>
-              <Text style={styles.vitalUnit}>mg/dL (Fasting)</Text>
+              <Text style={styles.vitalUnit}>mg/dL Fasting</Text>
               <Text style={styles.vitalStatus}>{profile.vitals.glucoseStatus}</Text>
             </View>
 
             {/* Blood Pressure */}
-            <View style={styles.vitalCard}>
-              <View style={styles.vitalIconTop}>
-                <Ionicons name="heart-outline" size={16} color={COLORS.urgent} />
-                <View style={[styles.vitalStatusDot, { backgroundColor: '#10B981' }]} />
+            <View style={styles.vitalItem}>
+              <View style={styles.vitalIconRow}>
+                <Ionicons name="heart-outline" size={15} color={COLORS.urgent} />
+                <View style={[styles.vitalDot, { backgroundColor: '#10B981' }]} />
               </View>
               <Text style={styles.vitalValue}>118/76</Text>
-              <Text style={styles.vitalUnit}>mmHg (Resting)</Text>
-              <Text style={styles.vitalStatus}>Normal</Text>
+              <Text style={styles.vitalUnit}>mmHg Resting</Text>
+              <Text style={styles.vitalStatus}>Optimal</Text>
             </View>
 
             {/* Weight Goal */}
-            <View style={styles.vitalCard}>
-              <View style={styles.vitalIconTop}>
-                <Ionicons name="scale-outline" size={16} color={COLORS.forest} />
-                <View style={[styles.vitalStatusDot, { backgroundColor: COLORS.forest }]} />
+            <View style={styles.vitalItem}>
+              <View style={styles.vitalIconRow}>
+                <Ionicons name="scale-outline" size={15} color={COLORS.forest} />
+                <View style={[styles.vitalDot, { backgroundColor: COLORS.forest }]} />
               </View>
               <Text style={styles.vitalValue}>{profile.vitals.currentWeightKg}</Text>
-              <Text style={styles.vitalUnit}>kg (Target: 60kg)</Text>
+              <Text style={styles.vitalUnit}>kg (Goal: 60kg)</Text>
               <Text style={styles.vitalStatus}>-2.6 kg Lost</Text>
             </View>
           </View>
 
           {/* Weight Progress Bar */}
-          <View style={styles.weightProgressCard}>
+          <View style={styles.weightSection}>
             <View style={styles.weightProgressTop}>
               <Text style={styles.weightProgressTitle}>6-Month Weight Milestone</Text>
               <Text style={styles.weightProgressPct}>{weightProgress}% Reached</Text>
@@ -186,7 +186,7 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
             </View>
             <View style={styles.weightLabels}>
               <Text style={styles.weightLabelText}>{profile.vitals.startingWeightKg} kg Start</Text>
-              <Text style={[styles.weightLabelText, { color: COLORS.forest, fontWeight: '800' }]}>
+              <Text style={[styles.weightLabelText, { color: COLORS.forest, fontWeight: '700' }]}>
                 {profile.vitals.currentWeightKg} kg Current
               </Text>
               <Text style={styles.weightLabelText}>{profile.vitals.targetWeightKg} kg Goal</Text>
@@ -194,13 +194,13 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
           </View>
         </View>
 
-        {/* Assigned Clinical Nutritionist & Direct Booking */}
-        <View style={styles.sectionContainer}>
-          <Text style={styles.sectionTitle}>ASSIGNED CLINICAL DIETITIAN</Text>
+        {/* Assigned Clinical Nutritionist */}
+        <View style={styles.card}>
+          <Text style={styles.cardHeading}>Assigned Nutritionist</Text>
 
           <View style={styles.dietitianBox}>
             <View style={styles.rdAvatarCircle}>
-              <Ionicons name="medkit" size={20} color={COLORS.white} />
+              <Ionicons name="medkit" size={18} color={COLORS.white} />
             </View>
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={styles.rdName}>{profile.assignedDietitian.name}</Text>
@@ -214,18 +214,18 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
             onPress={handleBookConsultation}
             activeOpacity={0.85}
           >
-            <Ionicons name="calendar-outline" size={18} color={COLORS.white} />
-            <Text style={styles.bookConsultText}>Book 1-on-1 Clinical Video Review</Text>
+            <Ionicons name="videocam-outline" size={16} color={COLORS.white} />
+            <Text style={styles.bookConsultText}>Book 1-on-1 Video Consultation</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Security & Privacy Hub */}
-        <View style={styles.sectionContainer}>
-          <Text style={styles.sectionTitle}>PRIVACY & DATA PROTECTION CONTROLS</Text>
+        {/* Privacy & App Controls */}
+        <View style={styles.card}>
+          <Text style={styles.cardHeading}>Privacy & Security Controls</Text>
 
           <View style={styles.settingItem}>
             <View style={styles.settingLeft}>
-              <Ionicons name="finger-print" size={22} color={COLORS.forest} />
+              <Ionicons name="finger-print" size={20} color={COLORS.forest} />
               <View style={{ marginLeft: 12 }}>
                 <Text style={styles.settingMainText}>Biometric / PIN Screen Lock</Text>
                 <Text style={styles.settingSubText}>Require FaceID or fingerprint upon opening</Text>
@@ -234,20 +234,20 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
             <Switch
               value={biometricEnabled}
               onValueChange={handleToggleBiometrics}
-              trackColor={{ false: COLORS.border, true: COLORS.forestLight }}
+              trackColor={{ false: '#E5E7EB', true: COLORS.forestLight }}
               thumbColor={biometricEnabled ? COLORS.forest : '#F4F3F4'}
             />
           </View>
 
           <TouchableOpacity style={styles.settingItem} onPress={handleClearCache}>
             <View style={styles.settingLeft}>
-              <Ionicons name="trash-outline" size={22} color={COLORS.muted} />
+              <Ionicons name="trash-outline" size={20} color={COLORS.muted} />
               <View style={{ marginLeft: 12 }}>
-                <Text style={styles.settingMainText}>Clear Offline Plate Photos</Text>
+                <Text style={styles.settingMainText}>Clear Local Plate Photos</Text>
                 <Text style={styles.settingSubText}>Free up local storage on device</Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={COLORS.subtle} />
+            <Ionicons name="chevron-forward" size={16} color={COLORS.subtle} />
           </TouchableOpacity>
         </View>
 
@@ -262,7 +262,7 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
           onPress={handleLogoutPress}
           activeOpacity={0.85}
         >
-          <Ionicons name="log-out-outline" size={20} color={COLORS.urgent} />
+          <Ionicons name="log-out-outline" size={18} color={COLORS.urgent} />
           <Text style={styles.signOutText}>Sign Out Securely</Text>
         </TouchableOpacity>
 
@@ -277,33 +277,32 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.cream,
+    backgroundColor: '#F7F9F6',
   },
   scrollContent: {
     padding: 16,
     paddingBottom: 36,
   },
+
   healthCard: {
     backgroundColor: COLORS.white,
-    borderRadius: 22,
+    borderRadius: 20,
     padding: 18,
     marginBottom: 16,
-    borderWidth: 1.5,
-    borderColor: COLORS.mintBorder,
-    shadowColor: COLORS.forest,
+    shadowColor: '#1A3020',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.06,
     shadowRadius: 10,
-    elevation: 4,
+    elevation: 3,
   },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingBottom: 12,
+    marginBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.mintBorder,
-    paddingBottom: 10,
-    marginBottom: 14,
+    borderBottomColor: '#F0F4F0',
   },
   cardOrg: {
     fontSize: 9,
@@ -312,20 +311,17 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   cardTitle: {
-    fontSize: 13,
-    fontWeight: '900',
+    fontSize: 14,
+    fontWeight: '800',
     color: COLORS.forest,
-    letterSpacing: 0.5,
   },
   qrBadge: {
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
     borderRadius: 10,
-    backgroundColor: COLORS.mintSubtle,
+    backgroundColor: '#F0F5F1',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
   },
   cardMiddle: {
     flexDirection: 'row',
@@ -333,9 +329,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   avatarCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
     backgroundColor: COLORS.forest,
     alignItems: 'center',
     justifyContent: 'center',
@@ -343,15 +339,15 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     color: COLORS.white,
-    fontSize: 22,
-    fontWeight: '900',
+    fontSize: 20,
+    fontWeight: '800',
   },
   cardPatientDetails: {
     flex: 1,
   },
   patientFullName: {
-    fontSize: 18,
-    fontWeight: '900',
+    fontSize: 17,
+    fontWeight: '800',
     color: COLORS.forest,
   },
   patientMeta: {
@@ -361,31 +357,28 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   idChip: {
-    backgroundColor: COLORS.mint,
+    backgroundColor: '#EBF5EE',
     alignSelf: 'flex-start',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
   },
   idChipText: {
-    fontSize: 9,
-    fontWeight: '800',
+    fontSize: 10,
+    fontWeight: '700',
     color: COLORS.forest,
   },
   cardBottomRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.mintSubtle,
+    backgroundColor: '#F6FAF7',
     borderRadius: 12,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
+    padding: 12,
   },
   cardBottomLabel: {
-    fontSize: 8,
-    fontWeight: '800',
+    fontSize: 9,
+    fontWeight: '700',
     color: COLORS.muted,
-    letterSpacing: 0.6,
   },
   cardBottomValue: {
     fontSize: 12,
@@ -393,71 +386,72 @@ const styles = StyleSheet.create({
     color: COLORS.forest,
     marginTop: 2,
   },
-  sectionContainer: {
+
+  card: {
     backgroundColor: COLORS.white,
-    borderRadius: 20,
+    borderRadius: 18,
     padding: 16,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
+    shadowColor: '#1A3020',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  sectionTitle: {
-    fontSize: 11,
-    fontWeight: '900',
-    color: COLORS.muted,
-    letterSpacing: 0.8,
+  cardHeading: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: COLORS.forest,
     marginBottom: 12,
   },
+
   vitalsRow: {
     flexDirection: 'row',
     gap: 8,
     marginBottom: 14,
   },
-  vitalCard: {
+  vitalItem: {
     flex: 1,
-    backgroundColor: COLORS.cream,
-    borderRadius: 14,
+    backgroundColor: '#F7FAF7',
+    borderRadius: 12,
     padding: 10,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
     alignItems: 'center',
   },
-  vitalIconTop: {
+  vitalIconRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: '100%',
     alignItems: 'center',
     marginBottom: 6,
   },
-  vitalStatusDot: {
+  vitalDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
     backgroundColor: '#10B981',
   },
   vitalValue: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '900',
     color: COLORS.forest,
   },
   vitalUnit: {
-    fontSize: 8,
+    fontSize: 9,
     color: COLORS.muted,
     marginTop: 1,
     fontWeight: '600',
   },
   vitalStatus: {
     fontSize: 9,
-    fontWeight: '800',
+    fontWeight: '700',
     color: COLORS.forestLight,
-    marginTop: 4,
+    marginTop: 3,
   },
-  weightProgressCard: {
-    backgroundColor: COLORS.mintSubtle,
-    borderRadius: 14,
+
+  weightSection: {
+    backgroundColor: '#F7FAF7',
+    borderRadius: 12,
     padding: 12,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
   },
   weightProgressTop: {
     flexDirection: 'row',
@@ -466,21 +460,19 @@ const styles = StyleSheet.create({
   },
   weightProgressTitle: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '700',
     color: COLORS.forest,
   },
   weightProgressPct: {
     fontSize: 11,
-    fontWeight: '900',
+    fontWeight: '800',
     color: COLORS.orangeHover,
   },
   weightTrackBg: {
-    height: 8,
-    backgroundColor: COLORS.white,
+    height: 7,
+    backgroundColor: '#E5EBE6',
     borderRadius: 4,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
     marginBottom: 6,
   },
   weightTrackFill: {
@@ -496,27 +488,26 @@ const styles = StyleSheet.create({
     fontSize: 9,
     color: COLORS.muted,
   },
+
   dietitianBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.cream,
-    borderRadius: 14,
+    backgroundColor: '#F7FAF7',
+    borderRadius: 12,
     padding: 12,
-    borderWidth: 1,
-    borderColor: COLORS.mintBorder,
     marginBottom: 12,
   },
   rdAvatarCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: COLORS.forest,
     alignItems: 'center',
     justifyContent: 'center',
   },
   rdName: {
-    fontSize: 14,
-    fontWeight: '900',
+    fontSize: 13,
+    fontWeight: '800',
     color: COLORS.forest,
   },
   rdTitle: {
@@ -534,27 +525,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.forest,
-    borderRadius: 14,
-    height: 46,
-    shadowColor: COLORS.forest,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
+    borderRadius: 12,
+    height: 44,
   },
   bookConsultText: {
     color: COLORS.white,
-    fontSize: 13,
-    fontWeight: '800',
-    marginLeft: 8,
+    fontSize: 12,
+    fontWeight: '700',
+    marginLeft: 6,
   },
+
   settingItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.mintBorder,
+    borderBottomColor: '#F0F4F0',
   },
   settingLeft: {
     flexDirection: 'row',
@@ -563,7 +550,7 @@ const styles = StyleSheet.create({
   },
   settingMainText: {
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '700',
     color: COLORS.dark,
   },
   settingSubText: {
@@ -571,23 +558,22 @@ const styles = StyleSheet.create({
     color: COLORS.muted,
     marginTop: 1,
   },
+
   signOutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.urgentBg,
+    backgroundColor: '#FEF2F2',
     borderRadius: 14,
-    height: 50,
-    borderWidth: 1,
-    borderColor: COLORS.urgentBorder,
-    marginTop: 8,
+    height: 48,
+    marginTop: 6,
     marginBottom: 16,
   },
   signOutText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '800',
     color: COLORS.urgent,
-    marginLeft: 8,
+    marginLeft: 6,
   },
   appFooter: {
     fontSize: 10,
