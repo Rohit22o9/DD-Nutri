@@ -14,10 +14,9 @@ const Tab = createBottomTabNavigator();
 
 interface RootNavigatorProps {
   onLogout: () => void;
-  onSwitchToNutritionist?: () => void;
 }
 
-export const RootNavigator = ({ onLogout, onSwitchToNutritionist }: RootNavigatorProps) => {
+export const RootNavigator = ({ onLogout }: RootNavigatorProps) => {
   return (
     <Tab.Navigator
       initialRouteName="TodayDiet"
@@ -123,12 +122,7 @@ export const RootNavigator = ({ onLogout, onSwitchToNutritionist }: RootNavigato
           ),
         }}
       >
-        {() => (
-          <ProfileScreen
-            onLogout={onLogout}
-            onSwitchToNutritionist={onSwitchToNutritionist}
-          />
-        )}
+        {() => <ProfileScreen onLogout={onLogout} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
