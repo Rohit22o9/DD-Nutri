@@ -166,25 +166,21 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
     <View style={styles.container}>
       {/* 1. Top Navbar Header */}
       <View style={styles.topNavbar}>
-        {/* Left: Brand Logo + Portal Badge */}
+        {/* Left: Brand Logo Wordmark + Portal Badge */}
         <View style={styles.navLeft}>
-          <Image
-            source={require('../../assets/daily_drop_logo.png')}
-            style={styles.navBrandLogo}
-            resizeMode="contain"
-          />
+          <View style={styles.brandWordmarkCol}>
+            <Text style={styles.navBrandText}>Daily<Text style={styles.navBrandOrange}> Drop</Text></Text>
+          </View>
           <View style={styles.portalTagPill}>
             <View style={styles.onlineDot} />
-            <Text style={styles.portalTagText}>CLINICAL PORTAL 🩺</Text>
+            <Text style={styles.portalTagText}>CLINICAL PORTAL</Text>
           </View>
         </View>
 
         {/* Center: Active Patient Case Selector */}
         <View style={styles.navCenter}>
           <View style={styles.caseSelectorPill}>
-            <Ionicons name="person-circle-outline" size={16} color={COLORS.forest} />
-            <Text style={styles.caseSelectorText}>Case: Priya Sharma (6M) 🌿</Text>
-            <Ionicons name="chevron-down" size={14} color={COLORS.muted} style={{ marginLeft: 4 }} />
+            <Text style={styles.caseSelectorText}>Case: Priya Sharma (Month 2 of 6)</Text>
           </View>
         </View>
 
@@ -195,8 +191,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
             onPress={() => setOnboardModalVisible(true)}
             activeOpacity={0.8}
           >
-            <Ionicons name="person-add" size={14} color={COLORS.white} />
-            <Text style={styles.onboardNavBtnText}>+ Onboard 🚀</Text>
+            <Text style={styles.onboardNavBtnText}>+ Onboard Patient</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -204,8 +199,7 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
             onPress={onSwitchToPatientApp}
             activeOpacity={0.8}
           >
-            <Ionicons name="phone-portrait-outline" size={14} color={COLORS.forest} />
-            <Text style={styles.switchAppNavBtnText}>Patient App 📱</Text>
+            <Text style={styles.switchAppNavBtnText}>Patient App View</Text>
           </TouchableOpacity>
 
           {/* Clinician Profile */}
@@ -214,13 +208,13 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
               <Text style={styles.clinicianAvatarText}>S</Text>
             </View>
             <View style={styles.clinicianInfoCol}>
-              <Text style={styles.clinicianName}>Dr. Shalini (Clinical RD) 🩺</Text>
+              <Text style={styles.clinicianName}>Dr. Shalini (Clinical RD)</Text>
               <Text style={styles.clinicianRole}>Lead Clinical Nutritionist</Text>
             </View>
           </View>
 
           <TouchableOpacity style={styles.logoutNavBtn} onPress={onLogout} activeOpacity={0.7}>
-            <Ionicons name="log-out-outline" size={18} color={COLORS.muted} />
+            <Text style={styles.logoutNavBtnText}>Sign Out</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -230,19 +224,14 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
         {/* Left Sidebar (Visible on Desktop / Tablets) */}
         {isDesktop && (
           <View style={styles.sidebar}>
-            <Text style={styles.sidebarSectionHeading}>NUTRITIONIST SERVICES</Text>
+            <Text style={styles.sidebarSectionHeading}>CLINICAL NAVIGATION</Text>
 
             <TouchableOpacity
               style={[styles.sidebarItem, activeTab === 'overview' && styles.sidebarItemActive]}
               onPress={() => setActiveTab('overview')}
             >
-              <Ionicons
-                name="stats-chart"
-                size={16}
-                color={activeTab === 'overview' ? COLORS.white : COLORS.forest}
-              />
               <Text style={[styles.sidebarItemText, activeTab === 'overview' && styles.sidebarItemTextActive]}>
-                Analytics & Graphs 📊
+                Analytics & Graphs
               </Text>
             </TouchableOpacity>
 
@@ -250,13 +239,8 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
               style={[styles.sidebarItem, activeTab === 'patients' && styles.sidebarItemActive]}
               onPress={() => setActiveTab('patients')}
             >
-              <Ionicons
-                name="people"
-                size={16}
-                color={activeTab === 'patients' ? COLORS.white : COLORS.forest}
-              />
               <Text style={[styles.sidebarItemText, activeTab === 'patients' && styles.sidebarItemTextActive]}>
-                Patient Roster 👥
+                Patient Roster
               </Text>
               <View style={styles.sidebarBadge}>
                 <Text style={styles.sidebarBadgeText}>{dashboardData.patients.length}</Text>
@@ -267,13 +251,8 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
               style={[styles.sidebarItem, activeTab === 'reviews' && styles.sidebarItemActive]}
               onPress={() => setActiveTab('reviews')}
             >
-              <Ionicons
-                name="camera"
-                size={16}
-                color={activeTab === 'reviews' ? COLORS.white : COLORS.forest}
-              />
               <Text style={[styles.sidebarItemText, activeTab === 'reviews' && styles.sidebarItemTextActive]}>
-                Plate Reviews 📸
+                Plate Reviews
               </Text>
               {reviewNeededCount > 0 && (
                 <View style={[styles.sidebarBadge, { backgroundColor: COLORS.orange }]}>
@@ -286,13 +265,8 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
               style={[styles.sidebarItem, activeTab === 'analytics' && styles.sidebarItemActive]}
               onPress={() => setActiveTab('analytics')}
             >
-              <Ionicons
-                name="fitness"
-                size={16}
-                color={activeTab === 'analytics' ? COLORS.white : COLORS.forest}
-              />
               <Text style={[styles.sidebarItemText, activeTab === 'analytics' && styles.sidebarItemTextActive]}>
-                Diets & Macros 🥗
+                Diets & Protocols
               </Text>
             </TouchableOpacity>
           </View>
@@ -304,76 +278,51 @@ export const NutritionistDashboardScreen: React.FC<NutritionistDashboardProps> =
           <View style={styles.heroCard}>
             <View style={styles.heroLeft}>
               <View style={styles.hubBadge}>
-                <Text style={styles.hubBadgeText}>DAILY DROP CLINICAL PRACTICE HUB 🌿</Text>
+                <Text style={styles.hubBadgeText}>DAILY DROP CLINICAL PRACTICE HUB</Text>
               </View>
-              <Text style={styles.heroTitle}>Welcome, Dr. Shalini (Clinical RD) 🩺</Text>
+              <Text style={styles.heroTitle}>Welcome, Dr. Shalini (Clinical RD)</Text>
               <Text style={styles.heroSub}>
                 Live patient adherence monitoring, clinical plate reviews & macro adjustments.
               </Text>
             </View>
 
-            <TouchableOpacity
-              style={styles.heroOnboardBtn}
-              onPress={() => setOnboardModalVisible(true)}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="person-add" size={16} color={COLORS.white} />
-              <Text style={styles.heroOnboardBtnText}>+ Onboard New Patient 🚀</Text>
-            </TouchableOpacity>
+            <View style={styles.shiftBadge}>
+              <Text style={styles.shiftBadgeText}>Shift: 10:00 AM – 07:00 PM</Text>
+            </View>
           </View>
 
-          {/* 4 Clean Metric Cards (Short text, big numbers, emojis!) */}
+          {/* 4 Clean Metric Cards (Short text, big numbers, clean status) */}
           <View style={styles.kpiRow}>
             {/* Active Patients */}
             <View style={styles.kpiCard}>
-              <View style={styles.kpiHeader}>
-                <Text style={styles.kpiLabel}>ACTIVE PATIENTS 👥</Text>
-                <View style={[styles.kpiIconWrap, { backgroundColor: '#EBF5EE' }]}>
-                  <Ionicons name="people" size={16} color={COLORS.forest} />
-                </View>
-              </View>
+              <Text style={styles.kpiLabel}>ACTIVE PATIENTS</Text>
               <Text style={styles.kpiValue}>{dashboardData.nutritionist.totalActivePatients}</Text>
-              <Text style={styles.kpiSub}>On Active Care 🟢</Text>
+              <Text style={[styles.kpiSub, { color: '#059669' }]}>+3 enrolled this week</Text>
             </View>
 
             {/* Meal Photos Logged */}
             <View style={[styles.kpiCard, reviewNeededCount > 0 && styles.kpiCardAlert]}>
-              <View style={styles.kpiHeader}>
-                <Text style={[styles.kpiLabel, reviewNeededCount > 0 && { color: COLORS.orangeHover }]}>
-                  PLATES LOGGED 📸
-                </Text>
-                <View style={[styles.kpiIconWrap, { backgroundColor: '#FFF4EB' }]}>
-                  <Ionicons name="camera" size={16} color={COLORS.orange} />
-                </View>
-              </View>
+              <Text style={[styles.kpiLabel, reviewNeededCount > 0 && { color: COLORS.orangeHover }]}>
+                PLATES TO REVIEW
+              </Text>
               <Text style={[styles.kpiValue, reviewNeededCount > 0 && { color: COLORS.orangeHover }]}>
                 {reviewNeededCount}
               </Text>
-              <Text style={styles.kpiSub}>Verified by Clinical Team 🌟</Text>
+              <Text style={[styles.kpiSub, { color: COLORS.orange }]}>Awaiting clinical feedback</Text>
             </View>
 
             {/* Avg. Adherence */}
             <View style={styles.kpiCard}>
-              <View style={styles.kpiHeader}>
-                <Text style={styles.kpiLabel}>AVG. ADHERENCE 🎯</Text>
-                <View style={[styles.kpiIconWrap, { backgroundColor: '#F0FDF4' }]}>
-                  <Ionicons name="pulse" size={16} color="#059669" />
-                </View>
-              </View>
+              <Text style={styles.kpiLabel}>AVG. ADHERENCE</Text>
               <Text style={styles.kpiValue}>{dashboardData.nutritionist.todayAdherenceRate}%</Text>
-              <Text style={styles.kpiSub}>Target Met 🚀</Text>
+              <Text style={[styles.kpiSub, { color: '#059669' }]}>Above 85% target</Text>
             </View>
 
             {/* Consultation Mode */}
             <View style={styles.kpiCard}>
-              <View style={styles.kpiHeader}>
-                <Text style={styles.kpiLabel}>CONSULTATION 🩺</Text>
-                <View style={[styles.kpiIconWrap, { backgroundColor: '#EBF5EE' }]}>
-                  <Ionicons name="checkmark-circle" size={16} color={COLORS.forest} />
-                </View>
-              </View>
-              <Text style={[styles.kpiValue, { fontSize: 18, marginTop: 4 }]}>Active Online</Text>
-              <Text style={styles.kpiSub}>Certified Daily Drop Care ✅</Text>
+              <Text style={styles.kpiLabel}>CONSULTATION STATUS</Text>
+              <Text style={[styles.kpiValue, { fontSize: 20, marginTop: 4 }]}>Active Online</Text>
+              <Text style={styles.kpiSub}>Daily Drop Certified</Text>
             </View>
           </View>
 
@@ -925,6 +874,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  brandWordmarkCol: {
+    justifyContent: 'center',
+  },
+  navBrandText: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: COLORS.forest,
+    letterSpacing: -0.5,
+  },
+  navBrandOrange: {
+    color: '#ED8533',
+  },
   navBrandLogo: {
     width: 130,
     height: 34,
@@ -1042,7 +1003,16 @@ const styles = StyleSheet.create({
     color: '#6B7280',
   },
   logoutNavBtn: {
-    padding: 6,
+    padding: 4,
+  },
+  logoutNavBtnText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#6B7280',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    backgroundColor: '#F3F4F6',
   },
 
   // 2. Main Body: Sidebar + Canvas
@@ -1158,6 +1128,19 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#FFFFFF',
     marginLeft: 6,
+  },
+  shiftBadge: {
+    backgroundColor: '#F3F4F6',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  shiftBadgeText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#4B5563',
   },
 
   // KPI Row
