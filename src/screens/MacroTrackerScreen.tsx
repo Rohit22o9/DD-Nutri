@@ -61,31 +61,38 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
   const carbsPct = Math.min(100, Math.round((loggedCarbs / currentCarbsGrams) * 100));
   const fatsPct = Math.min(100, Math.round((loggedFats / currentFatsGrams) * 100));
 
+  const portionOptions = [
+    { scale: 0.8, label: '0.8x 🥗' },
+    { scale: 1.0, label: '1.0x 🍽️' },
+    { scale: 1.2, label: '1.2x 🍲' },
+    { scale: 1.5, label: '1.5x 🚀' },
+  ];
+
   return (
     <View style={styles.container}>
       <Header
-        title="Macro & Protein Engine"
-        subtitle="Dynamic Clinical Recalculator"
+        title="Macros"
+        subtitle="Nutrition & Targets"
         onNotificationPress={() => navigation.navigate('Feedback')}
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Clean Hero Calorie Balance Card (No borders) */}
+        {/* Daily Budget Card */}
         <View style={styles.heroCard}>
           <View style={styles.heroTop}>
             <View>
-              <Text style={styles.sectionOverline}>DAILY BUDGET</Text>
+              <Text style={styles.sectionOverline}>🎯 DAILY BUDGET</Text>
               <Text style={styles.heroNumber}>
                 {loggedCalories} <Text style={styles.heroTotal}>/ {currentCalories} kcal</Text>
               </Text>
               <Text style={styles.heroRemaining}>
-                {currentCalories - loggedCalories} kcal remaining today
+                {currentCalories - loggedCalories} kcal remaining today 🔥
               </Text>
             </View>
 
             <View style={styles.pctBadge}>
               <Text style={styles.pctBadgeText}>{caloriePct}%</Text>
-              <Text style={styles.pctBadgeSub}>Logged</Text>
+              <Text style={styles.pctBadgeSub}>Logged ⚡</Text>
             </View>
           </View>
 
@@ -95,16 +102,16 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
           </View>
         </View>
 
-        {/* Protein Target Segmented Control (Replaces 2 huge boxed cards) */}
+        {/* Protein Target Segmented Control */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Text style={styles.cardTitle}>Protein per Meal Target</Text>
+            <Text style={styles.cardTitle}>Protein Goal per Meal 💪</Text>
             <Text style={styles.cardSubtitle}>
-              Calibrated to preserve muscle & optimize glucose stability
+              Preserves muscle & stabilizes daily energy
             </Text>
           </View>
 
-          {/* iOS Style Smooth Segmented Tab */}
+          {/* Clean Segmented Tab with Emojis */}
           <View style={styles.segmentedControl}>
             <TouchableOpacity
               style={[
@@ -120,7 +127,7 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
                   proteinPerMeal === 20 && styles.segmentTextActive,
                 ]}
               >
-                20g Standard
+                20g Standard ⚡
               </Text>
               <Text
                 style={[
@@ -146,7 +153,7 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
                   proteinPerMeal === 25 && styles.segmentTextActive,
                 ]}
               >
-                25g Athletic
+                25g Athletic 🔥
               </Text>
               <Text
                 style={[
@@ -160,28 +167,23 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
           </View>
         </View>
 
-        {/* Portion Scaling Control */}
+        {/* Portion Scaling - Fits 100% on a single line! */}
         <View style={styles.card}>
           <View style={styles.cardHeaderRow}>
             <View>
-              <Text style={styles.cardTitle}>Portion Scaling</Text>
+              <Text style={styles.cardTitle}>Portion Scaling 🍽️</Text>
               <Text style={styles.cardSubtitle}>
-                Scale meal sizes dynamically based on daily appetite
+                Scale meals to match your daily appetite
               </Text>
             </View>
             <View style={styles.scaleMultiplierPill}>
-              <Text style={styles.scaleMultiplierText}>{portionScale.toFixed(2)}x</Text>
+              <Text style={styles.scaleMultiplierText}>{portionScale.toFixed(1)}x</Text>
             </View>
           </View>
 
-          {/* Minimalist Horizontal Pill Strip */}
+          {/* Clean Single-Line Pill Strip with Emojis */}
           <View style={styles.portionPillsRow}>
-            {[
-              { scale: 0.8, label: '0.8x Light' },
-              { scale: 1.0, label: '1.0x Normal' },
-              { scale: 1.2, label: '1.2x Generous' },
-              { scale: 1.5, label: '1.5x Athletic' },
-            ].map((item) => {
+            {portionOptions.map((item) => {
               const active = portionScale === item.scale;
               return (
                 <TouchableOpacity
@@ -201,12 +203,12 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
 
         {/* Live Macronutrient Allocation */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Live Macro Breakdown</Text>
+          <Text style={styles.cardTitle}>Live Macro Breakdown 📊</Text>
 
-          {/* Protein Bar */}
+          {/* Protein */}
           <View style={styles.macroItemRow}>
             <View style={styles.macroItemHeader}>
-              <Text style={styles.macroName}>Protein</Text>
+              <Text style={styles.macroName}>Protein 💪</Text>
               <Text style={[styles.macroAmount, { color: COLORS.orange }]}>
                 {loggedProtein}g / {currentProteinGrams}g ({proteinPct}%)
               </Text>
@@ -216,10 +218,10 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
             </View>
           </View>
 
-          {/* Carbs Bar */}
+          {/* Carbs */}
           <View style={styles.macroItemRow}>
             <View style={styles.macroItemHeader}>
-              <Text style={styles.macroName}>Carbohydrates (Low GI)</Text>
+              <Text style={styles.macroName}>Carbs (Low GI) 🌾</Text>
               <Text style={styles.macroAmount}>
                 {loggedCarbs}g / {currentCarbsGrams}g ({carbsPct}%)
               </Text>
@@ -229,10 +231,10 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
             </View>
           </View>
 
-          {/* Healthy Fats Bar */}
+          {/* Healthy Fats */}
           <View style={styles.macroItemRow}>
             <View style={styles.macroItemHeader}>
-              <Text style={styles.macroName}>Healthy Fats (MUFA / Seeds)</Text>
+              <Text style={styles.macroName}>Healthy Fats 🥑</Text>
               <Text style={styles.macroAmount}>
                 {loggedFats}g / {currentFatsGrams}g ({fatsPct}%)
               </Text>
@@ -242,20 +244,20 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
             </View>
           </View>
 
-          {/* Dietary Fiber note - soft callout */}
+          {/* Fiber Callout */}
           <View style={styles.fiberCallout}>
             <Ionicons name="leaf" size={14} color="#059669" />
             <Text style={styles.fiberText}>
-              Prebiotic Fiber Target: <Text style={{ fontWeight: '700' }}>{currentFiberGrams}g</Text> from methi, jowar & greens.
+              Prebiotic Fiber: <Text style={{ fontWeight: '700' }}>{currentFiberGrams}g Target</Text> ✨ Keeps digestion smooth
             </Text>
           </View>
         </View>
 
-        {/* Hydration Tracker - Clean & Intuitive */}
+        {/* Hydration Tracker */}
         <View style={styles.card}>
           <View style={styles.cardHeaderRow}>
             <View>
-              <Text style={styles.cardTitle}>Daily Hydration</Text>
+              <Text style={styles.cardTitle}>Daily Hydration 💧</Text>
               <Text style={styles.cardSubtitle}>
                 Goal: 8 glasses (2,000 ml)
               </Text>
@@ -266,7 +268,7 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
             </View>
           </View>
 
-          {/* 8 Clean Water Droplet Icons - Not rigid bordered boxes! */}
+          {/* Clean Droplets */}
           <View style={styles.dropletsRow}>
             {Array.from({ length: 8 }).map((_, idx) => {
               const isFilled = idx < waterGlasses;
@@ -279,7 +281,7 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
                 >
                   <Ionicons
                     name={isFilled ? 'water' : 'water-outline'}
-                    size={28}
+                    size={26}
                     color={isFilled ? COLORS.blue : '#D1D5DB'}
                   />
                   <Text style={[styles.dropletLabel, isFilled && styles.dropletLabelFilled]}>
@@ -297,8 +299,8 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
               onPress={() => handleUpdateWater(1)}
               activeOpacity={0.8}
             >
-              <Ionicons name="add" size={16} color={COLORS.blue} />
-              <Text style={styles.waterAddBtnText}>+1 Glass (250ml)</Text>
+              <Ionicons name="add" size={15} color={COLORS.blue} />
+              <Text style={styles.waterAddBtnText}>+1 Glass 🥛</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -306,8 +308,8 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
               onPress={() => handleUpdateWater(2)}
               activeOpacity={0.8}
             >
-              <Ionicons name="flash" size={14} color={COLORS.blue} />
-              <Text style={styles.waterAddBtnText}>+2 Glasses</Text>
+              <Ionicons name="flash" size={13} color={COLORS.blue} />
+              <Text style={styles.waterAddBtnText}>+2 Glasses ⚡</Text>
             </TouchableOpacity>
 
             {waterGlasses > 0 && (
@@ -316,7 +318,7 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
                 onPress={() => handleUpdateWater(-1)}
                 activeOpacity={0.7}
               >
-                <Text style={styles.waterMinusBtnText}>Undo</Text>
+                <Text style={styles.waterMinusBtnText}>Undo ↩️</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -329,93 +331,93 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F9F6',
+    backgroundColor: '#F5F7F5',
   },
   scrollContent: {
     padding: 16,
-    paddingBottom: 36,
+    paddingBottom: 32,
   },
 
   // Hero Card
   heroCard: {
     backgroundColor: COLORS.white,
-    borderRadius: 20,
+    borderRadius: 22,
     padding: 18,
     marginBottom: 16,
     shadowColor: '#1A3020',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
     elevation: 2,
   },
   heroTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 14,
+    marginBottom: 12,
   },
   sectionOverline: {
     fontSize: 10,
     fontWeight: '800',
-    color: COLORS.muted,
-    letterSpacing: 0.8,
+    color: '#6B7280',
+    letterSpacing: 0.6,
     marginBottom: 2,
   },
   heroNumber: {
     fontSize: 24,
     fontWeight: '900',
-    color: COLORS.forest,
+    color: '#1B3B22',
   },
   heroTotal: {
     fontSize: 13,
-    color: COLORS.muted,
+    color: '#6B7280',
     fontWeight: '600',
   },
   heroRemaining: {
-    fontSize: 11,
+    fontSize: 12,
     color: COLORS.orangeHover,
     fontWeight: '700',
     marginTop: 2,
   },
   pctBadge: {
-    backgroundColor: '#EBF5EE',
+    backgroundColor: '#E8F5E9',
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 7,
     borderRadius: 14,
     alignItems: 'center',
   },
   pctBadgeText: {
     fontSize: 16,
     fontWeight: '900',
-    color: COLORS.forest,
+    color: '#1B3B22',
   },
   pctBadgeSub: {
     fontSize: 9,
-    color: COLORS.muted,
+    color: '#6B7280',
     fontWeight: '700',
   },
   calTrackBg: {
-    height: 8,
+    height: 7,
     backgroundColor: '#EEF4EF',
     borderRadius: 4,
     overflow: 'hidden',
   },
   calTrackFill: {
     height: '100%',
-    backgroundColor: COLORS.forest,
+    backgroundColor: '#264329',
     borderRadius: 4,
   },
 
-  // Standard Card - Clean, Soft Shadow, No Hard Borders
+  // Standard Card
   card: {
     backgroundColor: COLORS.white,
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 14,
     shadowColor: '#1A3020',
-    shadowOffset: { width: 0, height: 3 },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
-    shadowRadius: 8,
+    shadowRadius: 6,
     elevation: 2,
   },
   cardHeader: {
@@ -428,49 +430,49 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   cardTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
-    color: COLORS.forest,
+    color: '#1B3B22',
   },
   cardSubtitle: {
     fontSize: 11,
-    color: COLORS.muted,
+    color: '#6B7280',
     marginTop: 2,
   },
 
   // Segmented Control
   segmentedControl: {
     flexDirection: 'row',
-    backgroundColor: '#F0F4F0',
-    borderRadius: 12,
+    backgroundColor: '#EDF2EE',
+    borderRadius: 14,
     padding: 3,
   },
   segmentItem: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 9,
     alignItems: 'center',
-    borderRadius: 10,
+    borderRadius: 12,
   },
   segmentItemActive: {
     backgroundColor: COLORS.white,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
-    shadowRadius: 3,
+    shadowRadius: 2,
     elevation: 2,
   },
   segmentText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.muted,
+    color: '#6B7280',
   },
   segmentTextActive: {
-    color: COLORS.forest,
+    color: '#1B3B22',
     fontWeight: '800',
   },
   segmentSubText: {
     fontSize: 10,
-    color: COLORS.subtle,
+    color: '#9CA3AF',
     marginTop: 2,
   },
   segmentSubTextActive: {
@@ -478,7 +480,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
-  // Portion Scaling Pill Selector
+  // Portion Scaling Pill Strip
   scaleMultiplierPill: {
     backgroundColor: '#FFF4EB',
     paddingHorizontal: 8,
@@ -492,25 +494,27 @@ const styles = StyleSheet.create({
   },
   portionPillsRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
   },
   portionPill: {
     flex: 1,
     paddingVertical: 9,
-    borderRadius: 10,
-    backgroundColor: '#F0F4F0',
+    borderRadius: 12,
+    backgroundColor: '#EDF2EE',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   portionPillActive: {
-    backgroundColor: COLORS.forest,
+    backgroundColor: '#264329',
   },
   portionPillText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.muted,
+    color: '#4B5563',
   },
   portionPillTextActive: {
     color: COLORS.white,
+    fontWeight: '800',
   },
 
   // Live Macros
@@ -525,12 +529,12 @@ const styles = StyleSheet.create({
   macroName: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.forest,
+    color: '#1B3B22',
   },
   macroAmount: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.muted,
+    color: '#6B7280',
   },
   macroBarBg: {
     height: 7,
@@ -547,7 +551,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#F0FDF4',
     padding: 10,
-    borderRadius: 10,
+    borderRadius: 12,
     marginTop: 14,
   },
   fiberText: {
@@ -584,7 +588,7 @@ const styles = StyleSheet.create({
   dropletLabel: {
     fontSize: 9,
     fontWeight: '600',
-    color: COLORS.subtle,
+    color: '#9CA3AF',
     marginTop: 3,
   },
   dropletLabelFilled: {
@@ -619,6 +623,6 @@ const styles = StyleSheet.create({
   waterMinusBtnText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.subtle,
+    color: '#6B7280',
   },
 });
