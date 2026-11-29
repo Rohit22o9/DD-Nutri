@@ -126,6 +126,26 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
         patientNote: patientNote.trim(),
       });
 
+      // Synchronize with today's meal slots in local storage
+      const currentSlots = await storage.getTodayMealSlots();
+      if (currentSlots) {
+        const updatedSlots = currentSlots.map((s) =>
+          s.id === selectedSlot
+            ? {
+                ...s,
+                status: 'logged' as const,
+                consumed: {
+                  percentage: portionConsumed as any,
+                  photoUri,
+                  loggedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                  notes: patientNote.trim(),
+                },
+              }
+            : s
+        );
+        await storage.saveTodayMealSlots(updatedSlots);
+      }
+
       Alert.alert(
         'Plate Logged! 🎉',
         'Submitted to your dietitian. You will receive feedback shortly.',

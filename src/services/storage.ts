@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { PatientProfile, PlateDiaryEntry } from '../types';
+import { PatientProfile, PlateDiaryEntry, MealSlot } from '../types';
 
 /**
  * High-Security Storage Service
@@ -19,6 +19,7 @@ const STORAGE_KEYS = {
   ACTIVE_PROTEIN_TARGET: '@dd_nutri_protein_target_v1',
   BIOMETRIC_LOCK_ENABLED: '@dd_nutri_biometric_lock_v1',
   SERVER_URL: '@dd_nutri_api_host_v1',
+  TODAY_MEAL_SLOTS: '@dd_nutri_today_meal_slots_v1',
 } as const;
 
 export const storage = {
@@ -74,6 +75,26 @@ export const storage = {
       return JSON.parse(raw);
     } catch {
       return [];
+    }
+  },
+
+  /**
+   * Save Today's Prescribed Meal Slots state
+   */
+  async saveTodayMealSlots(slots: MealSlot[]): Promise<void> {
+    await AsyncStorage.setItem(STORAGE_KEYS.TODAY_MEAL_SLOTS, JSON.stringify(slots));
+  },
+
+  /**
+   * Retrieve Today's Prescribed Meal Slots state
+   */
+  async getTodayMealSlots(): Promise<MealSlot[] | null> {
+    const raw = await AsyncStorage.getItem(STORAGE_KEYS.TODAY_MEAL_SLOTS);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
     }
   },
 

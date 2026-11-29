@@ -11,6 +11,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
+import { MealSlot } from '../types';
+import { DEFAULT_MEAL_SLOTS } from '../services/api';
 import { storage } from '../services/storage';
 
 // Pure React Native Circular Gauge component
@@ -26,7 +28,7 @@ interface CircularGaugeProps {
 const CircularGauge: React.FC<CircularGaugeProps> = ({
   size = 76,
   strokeWidth = 6,
-  percentage = 50,
+  percentage = 0,
   color = COLORS.orange,
   trackColor = '#F3F4F6',
   children,
@@ -70,24 +72,42 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
   const insets = useSafeAreaInsets();
   const topPadding = Platform.OS === 'android' ? Math.max(insets.top, 24) : insets.top;
 
+  // Real-time Meal Slots from shared storage
+  const [mealSlots, setMealSlots] = useState<MealSlot[]>([]);
   // Protein Target Setting: 20g (Standard) vs 25g (Athletic)
   const [proteinPerMeal, setProteinPerMeal] = useState<number>(20);
   // Portion scaling factor: 0.8x, 1.0x, 1.2x, 1.5x
   const [portionScale, setPortionScale] = useState<number>(1.0);
   // Water tracker: 8 glasses daily goal
-  const [waterGlasses, setWaterGlasses] = useState<number>(5);
+  const [waterGlasses, setWaterGlasses] = useState<number>(4);
   // Settings modal
   const [settingsModalVisible, setSettingsModalVisible] = useState(false);
 
   useEffect(() => {
-    loadSettings();
-  }, []);
+    loadRealTimeData();
+    const unsubscribe = navigation?.addListener?.('focus', () => {
+      loadRealTimeData();
+    });
+    return unsubscribe;
+  }, [navigation]);
 
-  const loadSettings = async () => {
-    const target = await storage.getProteinTarget();
-    setProteinPerMeal(target);
-    const water = await storage.getWaterIntake();
-    setWaterGlasses(water.glasses);
+  const loadRealTimeData = async () => {
+    try {
+      const storedSlots = await storage.getTodayMealSlots();
+      if (storedSlots && storedSlots.length > 0) {
+        setMealSlots(storedSlots);
+      } else {
+        setMealSlots(DEFAULT_MEAL_SLOTS);
+        await storage.saveTodayMealSlots(DEFAULT_MEAL_SLOTS);
+      }
+
+      const target = await storage.getProteinTarget();
+      setProteinPerMeal(target);
+      const water = await storage.getWaterIntake();
+      setWaterGlasses(water.glasses);
+    } catch {
+      setMealSlots(DEFAULT_MEAL_SLOTS);
+    }
   };
 
   const handleToggleProteinTarget = async (newTarget: number) => {
@@ -101,29 +121,74 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
     await storage.setWaterIntake(updated);
   };
 
-  // Dynamic Macro Computations
-  const baseCalories = proteinPerMeal === 20 ? 1450 : 1620;
+  // Real-time Meal Consumption Toggle
+  const handleToggleMealSlot = async (slotId: string) => {
+    const updated = mealSlots.map((slot) => {
+      if (slot.id === slotId) {
+        const isConsumed = !!slot.consumed;
+        return {
+          ...slot,
+          status: isConsumed ? ('ready' as const) : ('logged' as const),
+          consumed: isConsumed
+            ? undefined
+            : {
+                percentage: 100 as const,
+                loggedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              },
+        };
+      }
+      return slot;
+    });
+    setMealSlots(updated);
+    await storage.saveTodayMealSlots(updated);
+  };
+
+  // Real-time Target Computations
+  const totalPrescribedCalories = mealSlots.reduce(
+    (acc, s) => acc + (s.selectedOption?.macros?.calories || 0),
+    0
+  );
+  const baseCalories = totalPrescribedCalories > 0 ? totalPrescribedCalories : 1450;
   const currentCalories = Math.round(baseCalories * portionScale);
+
   const targetProteinGrams = proteinPerMeal === 20 ? 75 : 95;
   const currentProteinGrams = Math.round(targetProteinGrams * portionScale);
   const currentCarbsGrams = Math.round(160 * portionScale);
   const currentFatsGrams = Math.round(40 * portionScale);
   const currentFiberGrams = Math.round(32 * portionScale);
 
-  // Daily logged macros (based on logged meals)
-  const loggedCalories = 750;
+  // Real-time Consumed Macros from actual logged meals
+  const consumedSlots = mealSlots.filter((s) => !!s.consumed);
+  const loggedCalories = consumedSlots.reduce(
+    (acc, s) => acc + Math.round((s.selectedOption?.macros?.calories || 0) * portionScale),
+    0
+  );
+  const loggedProtein = consumedSlots.reduce(
+    (acc, s) => acc + Math.round((s.selectedOption?.macros?.protein || 0) * portionScale),
+    0
+  );
+  const loggedCarbs = consumedSlots.reduce(
+    (acc, s) => acc + Math.round((s.selectedOption?.macros?.carbs || 0) * portionScale),
+    0
+  );
+  const loggedFats = consumedSlots.reduce(
+    (acc, s) => acc + Math.round((s.selectedOption?.macros?.fats || 0) * portionScale),
+    0
+  );
+  const loggedFiber = consumedSlots.reduce(
+    (acc, s) => acc + Math.round((s.selectedOption?.macros?.fiber || 0) * portionScale),
+    0
+  );
+
   const remainingCalories = Math.max(0, currentCalories - loggedCalories);
-  const loggedProtein = 42;
   const remainingProtein = Math.max(0, currentProteinGrams - loggedProtein);
-  const loggedCarbs = 80;
   const remainingCarbs = Math.max(0, currentCarbsGrams - loggedCarbs);
-  const loggedFats = 21;
   const remainingFats = Math.max(0, currentFatsGrams - loggedFats);
 
-  const caloriePct = Math.min(100, Math.round((loggedCalories / currentCalories) * 100));
-  const proteinPct = Math.min(100, Math.round((loggedProtein / currentProteinGrams) * 100));
-  const carbsPct = Math.min(100, Math.round((loggedCarbs / currentCarbsGrams) * 100));
-  const fatsPct = Math.min(100, Math.round((loggedFats / currentFatsGrams) * 100));
+  const caloriePct = currentCalories > 0 ? Math.min(100, Math.round((loggedCalories / currentCalories) * 100)) : 0;
+  const proteinPct = currentProteinGrams > 0 ? Math.min(100, Math.round((loggedProtein / currentProteinGrams) * 100)) : 0;
+  const carbsPct = currentCarbsGrams > 0 ? Math.min(100, Math.round((loggedCarbs / currentCarbsGrams) * 100)) : 0;
+  const fatsPct = currentFatsGrams > 0 ? Math.min(100, Math.round((loggedFats / currentFatsGrams) * 100)) : 0;
 
   const portionOptions = [
     { scale: 0.8, label: '0.8x 🥗' },
@@ -131,6 +196,24 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
     { scale: 1.2, label: '1.2x 🍲' },
     { scale: 1.5, label: '1.5x 🚀' },
   ];
+
+  // Helper for meal slot icons
+  const getSlotIcon = (slotId: string) => {
+    switch (slotId) {
+      case 'morning_elixir':
+        return 'leaf-outline';
+      case 'breakfast':
+        return 'cafe-outline';
+      case 'lunch':
+        return 'sunny-outline';
+      case 'evening_snack':
+        return 'restaurant-outline';
+      case 'dinner':
+        return 'moon-outline';
+      default:
+        return 'nutrition-outline';
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -158,7 +241,11 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
             <Text style={styles.screenSubTitle}>Small steps. Healthier every day.</Text>
           </View>
 
-          <TouchableOpacity style={styles.todayPill} activeOpacity={0.7}>
+          <TouchableOpacity
+            style={styles.todayPill}
+            onPress={() => loadRealTimeData()}
+            activeOpacity={0.7}
+          >
             <Ionicons name="calendar-outline" size={15} color="#111827" style={{ marginRight: 6 }} />
             <Text style={styles.todayPillText}>Today</Text>
           </TouchableOpacity>
@@ -266,14 +353,16 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
               <Ionicons name="leaf-outline" size={20} color="#16A34A" style={{ marginRight: 10 }} />
               <View>
                 <Text style={styles.fibreTitle}>Dietary fibre</Text>
-                <Text style={styles.fibreSubtitle}>Supports digestive health</Text>
+                <Text style={styles.fibreSubtitle}>
+                  {loggedFiber}g logged of {currentFiberGrams}g daily target
+                </Text>
               </View>
             </View>
             <Text style={styles.fibreGoalText}>{currentFiberGrams}g goal</Text>
           </View>
         </View>
 
-        {/* 3. Your Meals Today Card */}
+        {/* 3. Your Meals Today Card (Real-Time Dynamic List) */}
         <View style={styles.whiteCard}>
           <View style={styles.cardHeaderRow}>
             <Text style={styles.cardMainTitle}>Your meals today</Text>
@@ -283,64 +372,57 @@ export const MacroTrackerScreen = ({ navigation }: any) => {
           </View>
 
           <View style={styles.mealsList}>
-            {/* Breakfast */}
-            <TouchableOpacity
-              style={styles.mealItemRow}
-              onPress={() => navigation.navigate('LogPlate')}
-              activeOpacity={0.7}
-            >
-              <View style={styles.mealIconBox}>
-                <Ionicons name="cafe-outline" size={18} color="#264329" />
-              </View>
-              <View style={styles.mealInfoCol}>
-                <Text style={styles.mealNameText}>Breakfast</Text>
-                <Text style={styles.mealStatusText}>Logged</Text>
-              </View>
-              <Ionicons name="checkmark-circle-outline" size={22} color="#16A34A" />
-            </TouchableOpacity>
+            {mealSlots.map((slot, index) => {
+              const isConsumed = !!slot.consumed;
+              const isLast = index === mealSlots.length - 1;
 
-            {/* Lunch */}
-            <TouchableOpacity
-              style={styles.mealItemRow}
-              onPress={() => navigation.navigate('LogPlate')}
-              activeOpacity={0.7}
-            >
-              <View style={styles.mealIconBox}>
-                <Ionicons name="sunny-outline" size={18} color="#264329" />
-              </View>
-              <View style={styles.mealInfoCol}>
-                <Text style={styles.mealNameText}>Lunch</Text>
-                <Text style={styles.mealStatusText}>Logged</Text>
-              </View>
-              <Ionicons name="checkmark-circle-outline" size={22} color="#16A34A" />
-            </TouchableOpacity>
+              return (
+                <TouchableOpacity
+                  key={slot.id}
+                  style={[styles.mealItemRow, isLast && { borderBottomWidth: 0 }]}
+                  onPress={() => handleToggleMealSlot(slot.id)}
+                  activeOpacity={0.7}
+                >
+                  <View style={[styles.mealIconBox, isConsumed && styles.mealIconBoxConsumed]}>
+                    <Ionicons
+                      name={getSlotIcon(slot.id) as any}
+                      size={18}
+                      color={isConsumed ? '#16A34A' : '#264329'}
+                    />
+                  </View>
 
-            {/* Dinner */}
-            <TouchableOpacity
-              style={[styles.mealItemRow, { borderBottomWidth: 0 }]}
-              onPress={() => navigation.navigate('LogPlate')}
-              activeOpacity={0.7}
-            >
-              <View style={styles.mealIconBox}>
-                <Ionicons name="moon-outline" size={18} color="#264329" />
-              </View>
-              <View style={styles.mealInfoCol}>
-                <Text style={styles.mealNameText}>Dinner</Text>
-                <Text style={styles.mealStatusText}>Not logged yet</Text>
-              </View>
-              <Ionicons name="add-circle-outline" size={22} color="#16A34A" />
-            </TouchableOpacity>
+                  <View style={styles.mealInfoCol}>
+                    <Text style={styles.mealNameText}>{slot.title}</Text>
+                    <Text style={[styles.mealStatusText, isConsumed && styles.mealStatusTextDone]}>
+                      {isConsumed ? `Logged • ${slot.selectedOption?.name}` : 'Not logged yet'}
+                    </Text>
+                  </View>
+
+                  {isConsumed ? (
+                    <Ionicons name="checkmark-circle-outline" size={22} color="#16A34A" />
+                  ) : (
+                    <Ionicons name="add-circle-outline" size={22} color="#16A34A" />
+                  )}
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
 
-        {/* 4. Personalised Nutrition Insight Banner */}
+        {/* 4. Personalised Nutrition Insight Banner (Computed dynamically from remaining macros) */}
         <View style={styles.insightBanner}>
           <View style={styles.insightHeaderRow}>
             <Ionicons name="sparkles-outline" size={16} color="#C2410C" />
             <Text style={styles.insightTitle}>Personalised nutrition insight</Text>
           </View>
           <Text style={styles.insightBody}>
-            You have {remainingProtein}g of protein remaining today. Consider a protein-rich dinner to help meet your target.
+            {loggedCalories === 0
+              ? 'No meals logged yet today. Tap any meal above or tap "Log a Meal" to record your plate and keep your dietitian updated.'
+              : remainingProtein > 0
+              ? `You have ${remainingProtein}g of protein remaining today. Consider a protein-rich ${
+                  consumedSlots.some((s) => s.id === 'dinner') ? 'evening snack' : 'dinner'
+                } to help meet your target.`
+              : `Outstanding! You have reached 100% of your daily protein target (${currentProteinGrams}g) for today.`}
           </Text>
         </View>
 
@@ -693,10 +775,13 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: '#EDF7ED',
+    backgroundColor: '#F3F4F6',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
+  },
+  mealIconBoxConsumed: {
+    backgroundColor: '#EDF7ED',
   },
   mealInfoCol: {
     flex: 1,
@@ -710,6 +795,10 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#6B7280',
     marginTop: 2,
+  },
+  mealStatusTextDone: {
+    color: '#16A34A',
+    fontWeight: '600',
   },
 
   // 4. Personalised Nutrition Insight

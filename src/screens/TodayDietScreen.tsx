@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import { COLORS } from '../theme/colors';
 import { Header } from '../components/Header';
 import { MealSlot, MealOption } from '../types';
 import { DEFAULT_MEAL_SLOTS } from '../services/api';
+import { storage } from '../services/storage';
 
 const DATES = [
   { day: 'Tue', date: '25' },
@@ -29,25 +30,47 @@ export const TodayDietScreen = ({ navigation }: any) => {
   const [activeSlotModal, setActiveSlotModal] = useState<MealSlot | null>(null);
   const [swapModalVisible, setSwapModalVisible] = useState(false);
 
-  const toggleConsumed = (slotId: string) => {
-    setMealSlots((prev) =>
-      prev.map((slot) => {
-        if (slot.id === slotId) {
-          const isCurrentlyConsumed = !!slot.consumed;
-          return {
-            ...slot,
-            status: isCurrentlyConsumed ? 'ready' : 'logged',
-            consumed: isCurrentlyConsumed
-              ? undefined
-              : {
-                  percentage: 100,
-                  loggedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                },
-          };
-        }
-        return slot;
-      })
-    );
+  useEffect(() => {
+    loadMeals();
+    const unsubscribe = navigation?.addListener?.('focus', () => {
+      loadMeals();
+    });
+    return unsubscribe;
+  }, [navigation]);
+
+  const loadMeals = async () => {
+    try {
+      const stored = await storage.getTodayMealSlots();
+      if (stored && stored.length > 0) {
+        setMealSlots(stored);
+      } else {
+        setMealSlots(DEFAULT_MEAL_SLOTS);
+        await storage.saveTodayMealSlots(DEFAULT_MEAL_SLOTS);
+      }
+    } catch {
+      setMealSlots(DEFAULT_MEAL_SLOTS);
+    }
+  };
+
+  const toggleConsumed = async (slotId: string) => {
+    const updated = mealSlots.map((slot) => {
+      if (slot.id === slotId) {
+        const isCurrentlyConsumed = !!slot.consumed;
+        return {
+          ...slot,
+          status: isCurrentlyConsumed ? ('ready' as const) : ('logged' as const),
+          consumed: isCurrentlyConsumed
+            ? undefined
+            : {
+                percentage: 100 as const,
+                loggedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              },
+        };
+      }
+      return slot;
+    });
+    setMealSlots(updated);
+    await storage.saveTodayMealSlots(updated);
   };
 
   const handleOpenSwapModal = (slot: MealSlot) => {
@@ -58,19 +81,19 @@ export const TodayDietScreen = ({ navigation }: any) => {
     }, 200);
   };
 
-  const handleSelectSwapOption = (option: MealOption) => {
+  const handleSelectSwapOption = async (option: MealOption) => {
     if (!activeSlotModal) return;
-    setMealSlots((prev) =>
-      prev.map((slot) => {
-        if (slot.id === activeSlotModal.id) {
-          return {
-            ...slot,
-            selectedOption: option,
-          };
-        }
-        return slot;
-      })
-    );
+    const updated = mealSlots.map((slot) => {
+      if (slot.id === activeSlotModal.id) {
+        return {
+          ...slot,
+          selectedOption: option,
+        };
+      }
+      return slot;
+    });
+    setMealSlots(updated);
+    await storage.saveTodayMealSlots(updated);
     setSwapModalVisible(false);
     setActiveSlotModal(null);
   };
