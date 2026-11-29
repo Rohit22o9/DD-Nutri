@@ -42,10 +42,10 @@ export const RootNavigator = ({ onLogout }: { onLogout: () => void }) => {
         name="TodayDiet"
         component={TodayDietScreen}
         options={{
-          tabBarLabel: "Today's Diet",
+          tabBarLabel: 'Home',
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name={focused ? 'restaurant' : 'restaurant-outline'}
+              name={focused ? 'home' : 'home-outline'}
               size={size}
               color={color}
             />

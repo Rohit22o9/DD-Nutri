@@ -56,14 +56,10 @@ export const Header: React.FC<HeaderProps> = ({
               style={styles.brandLogo}
               resizeMode="contain"
             />
-            <View style={styles.clinicalTagPill}>
-              <View style={styles.activeDot} />
-              <Text style={styles.clinicalTagText}>CARE</Text>
-            </View>
           </View>
         )}
 
-        {/* Right side actions */}
+        {/* Right side actions - Notification Bell */}
         <View style={styles.rightGroup}>
           {onNotificationPress && (
             <TouchableOpacity
@@ -71,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
               onPress={onNotificationPress}
               activeOpacity={0.7}
             >
-              <Ionicons name="chatbubble-ellipses-outline" size={20} color={COLORS.forest} />
+              <Ionicons name="notifications-outline" size={21} color={COLORS.forest} />
               {unreadCount > 0 && (
                 <View style={styles.unreadBadge}>
                   <Text style={styles.unreadBadgeText}>

@@ -15,19 +15,19 @@ import { MealSlot, MealOption } from '../types';
 import { DEFAULT_MEAL_SLOTS } from '../services/api';
 
 const DATES = [
-  { day: 'TUE', date: '25' },
-  { day: 'WED', date: '26' },
-  { day: 'THU', date: '27' },
-  { day: 'TODAY', date: '28', active: true },
-  { day: 'SAT', date: '29' },
-  { day: 'SUN', date: '30' },
+  { day: 'Tue', date: '25' },
+  { day: 'Wed', date: '26' },
+  { day: 'Thu', date: '27' },
+  { day: 'Fri', date: '28' },
+  { day: 'Sat', date: '29' },
+  { day: 'Sun', date: '30' },
 ];
 
 export const TodayDietScreen = ({ navigation }: any) => {
   const [mealSlots, setMealSlots] = useState<MealSlot[]>(DEFAULT_MEAL_SLOTS);
-  const [selectedSlotForSwap, setSelectedSlotForSwap] = useState<MealSlot | null>(null);
-  const [swapModalVisible, setSwapModalVisible] = useState(false);
   const [selectedDate, setSelectedDate] = useState('28');
+  const [activeSlotModal, setActiveSlotModal] = useState<MealSlot | null>(null);
+  const [swapModalVisible, setSwapModalVisible] = useState(false);
 
   const toggleConsumed = (slotId: string) => {
     setMealSlots((prev) =>
@@ -51,15 +51,18 @@ export const TodayDietScreen = ({ navigation }: any) => {
   };
 
   const handleOpenSwapModal = (slot: MealSlot) => {
-    setSelectedSlotForSwap(slot);
-    setSwapModalVisible(true);
+    setActiveSlotModal(null);
+    setTimeout(() => {
+      setActiveSlotModal(slot);
+      setSwapModalVisible(true);
+    }, 200);
   };
 
   const handleSelectSwapOption = (option: MealOption) => {
-    if (!selectedSlotForSwap) return;
+    if (!activeSlotModal) return;
     setMealSlots((prev) =>
       prev.map((slot) => {
-        if (slot.id === selectedSlotForSwap.id) {
+        if (slot.id === activeSlotModal.id) {
           return {
             ...slot,
             selectedOption: option,
@@ -69,156 +72,231 @@ export const TodayDietScreen = ({ navigation }: any) => {
       })
     );
     setSwapModalVisible(false);
+    setActiveSlotModal(null);
   };
 
   const totalCalories = mealSlots.reduce((acc, s) => acc + s.selectedOption.macros.calories, 0);
   const consumedSlots = mealSlots.filter((s) => !!s.consumed);
   const loggedMealsCount = consumedSlots.length;
   const consumedCalories = consumedSlots.reduce((acc, s) => acc + s.selectedOption.macros.calories, 0);
-  const adherencePercent = Math.round((loggedMealsCount / mealSlots.length) * 100);
-  const remainingCalories = Math.max(0, totalCalories - consumedCalories);
+  const adherencePercent = Math.min(100, Math.round((loggedMealsCount / mealSlots.length) * 100));
 
   return (
     <View style={styles.container}>
-      {/* Brand Header */}
+      {/* Brand Header with Notification Bell */}
       <Header onNotificationPress={() => navigation.navigate('Feedback')} />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Minimal Date Bar */}
-        <View style={styles.dateStrip}>
-          {DATES.map((d) => {
-            const isSelected = selectedDate === d.date;
-            return (
-              <TouchableOpacity
-                key={d.date}
-                style={[styles.dateItem, isSelected && styles.dateItemActive]}
-                onPress={() => setSelectedDate(d.date)}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.dayText, isSelected && styles.dayTextActive]}>{d.day}</Text>
-                <Text style={[styles.dateText, isSelected && styles.dateTextActive]}>{d.date}</Text>
-              </TouchableOpacity>
-            );
-          })}
+        {/* Top Greeting & Week Planner Card */}
+        <View style={styles.topGreetingCard}>
+          <Text style={styles.greetingTitle}>Hello, Priya 👋</Text>
+          <Text style={styles.greetingSubtitle}>Plan your meals for the week</Text>
+
+          {/* Week Date Strip */}
+          <View style={styles.weekRow}>
+            {DATES.map((d) => {
+              const isSelected = selectedDate === d.date;
+              return (
+                <TouchableOpacity
+                  key={d.date}
+                  style={[styles.dayCard, isSelected && styles.dayCardActive]}
+                  onPress={() => setSelectedDate(d.date)}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[styles.dayName, isSelected && styles.dayNameActive]}>{d.day}</Text>
+                  <Text style={[styles.dayNumber, isSelected && styles.dayNumberActive]}>{d.date}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
 
-        {/* Minimalist Summary Card - Removed redundant macro clutter */}
-        <View style={styles.heroCard}>
-          <View style={styles.heroTopRow}>
-            <Text style={styles.greetingTitle}>Hello, Priya 👋</Text>
-            <Text style={styles.calorieHighlight}>
-              {remainingCalories} kcal left
-            </Text>
-          </View>
-
-          {/* Clean Progress Bar */}
-          <View style={styles.progressTrack}>
+        {/* Circular Progress Gauge & Status Banner */}
+        <View style={styles.progressCard}>
+          {/* Circular Ring Gauge */}
+          <View style={styles.circleGauge}>
             <View
               style={[
-                styles.progressFill,
-                { width: `${Math.max(4, adherencePercent)}%` },
+                styles.gaugeRing,
+                {
+                  borderTopColor: adherencePercent > 0 ? COLORS.forest : '#E5EFE7',
+                  borderRightColor: adherencePercent >= 50 ? COLORS.forest : '#E5EFE7',
+                  borderBottomColor: adherencePercent >= 75 ? COLORS.forest : '#E5EFE7',
+                  borderLeftColor: adherencePercent === 100 ? COLORS.forest : '#E5EFE7',
+                },
               ]}
-            />
+            >
+              <Text style={styles.gaugeNumberText}>
+                {consumedCalories} / {totalCalories}
+              </Text>
+              <Text style={styles.gaugeKcalText}>kcal</Text>
+            </View>
           </View>
 
-          <View style={styles.heroBottomRow}>
-            <Text style={styles.heroSubText}>
-              {loggedMealsCount} of {mealSlots.length} meals logged
+          {/* Center Info Text */}
+          <View style={styles.progressInfoCol}>
+            <Text style={styles.loggedMealsTitle}>{loggedMealsCount} meals logged</Text>
+            <Text style={styles.loggedMealsSub}>
+              {loggedMealsCount === mealSlots.length ? 'All meals completed! 🎉' : 'Keep going!'}
             </Text>
-            <Text style={styles.heroSubText}>
-              {consumedCalories} / {totalCalories} kcal
-            </Text>
+          </View>
+
+          {/* Right Leaf Illustration */}
+          <View style={styles.leafIconContainer}>
+            <Ionicons name="leaf" size={44} color="#A7D0B2" />
           </View>
         </View>
 
-        {/* Section Title - Short & Clean */}
-        <Text style={styles.sectionTitle}>Today's Meals</Text>
+        {/* Section Header */}
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionTitle}>Today's Meals</Text>
+          <TouchableOpacity
+            style={styles.viewAllPill}
+            onPress={() => navigation.navigate('Macros')}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.viewAllText}>View All →</Text>
+          </TouchableOpacity>
+        </View>
 
-        {/* Ultra-Clean Meal Cards (Text cut by 70%) */}
+        {/* The 5 Prescribed Meal Cards */}
         {mealSlots.map((slot) => {
           const isConsumed = !!slot.consumed;
 
           return (
-            <View key={slot.id} style={[styles.mealCard, isConsumed && styles.mealCardDone]}>
-              {/* Header: Slot Name + Time Window */}
-              <View style={styles.mealHeader}>
-                <View style={styles.slotNameRow}>
-                  <Ionicons
-                    name={(slot.slotIcon as any) || 'restaurant-outline'}
-                    size={14}
-                    color={COLORS.forest}
-                  />
-                  <Text style={styles.slotNameText}>{slot.title}</Text>
-                  <Text style={styles.slotTimeText}>• {slot.timeWindow}</Text>
+            <TouchableOpacity
+              key={slot.id}
+              style={[styles.mealCard, isConsumed && styles.mealCardDone]}
+              onPress={() => setActiveSlotModal(slot)}
+              activeOpacity={0.9}
+            >
+              {/* Food Thumbnail */}
+              {slot.selectedOption.imageUrl ? (
+                <Image source={{ uri: slot.selectedOption.imageUrl }} style={styles.foodThumb} />
+              ) : (
+                <View style={[styles.foodThumb, styles.placeholderThumb]}>
+                  <Ionicons name="restaurant" size={24} color={COLORS.muted} />
                 </View>
+              )}
 
-                {isConsumed && (
-                  <View style={styles.eatenBadge}>
-                    <Ionicons name="checkmark-circle" size={13} color="#059669" />
-                    <Text style={styles.eatenBadgeText}>Eaten</Text>
-                  </View>
-                )}
+              {/* Dish Info Column */}
+              <View style={styles.foodDetailsCol}>
+                <Text style={styles.foodTitle} numberOfLines={2}>
+                  {slot.selectedOption.name}
+                </Text>
+                <Text style={styles.foodMetaText}>
+                  {slot.selectedOption.macros.calories} kcal  •  {slot.selectedOption.macros.protein}g protein
+                </Text>
               </View>
 
-              {/* Food Info: Photo + Dish + Calories/Protein */}
-              <View style={styles.mealBody}>
-                {slot.selectedOption.imageUrl ? (
-                  <Image source={{ uri: slot.selectedOption.imageUrl }} style={styles.foodThumb} />
-                ) : (
-                  <View style={[styles.foodThumb, styles.placeholderThumb]}>
-                    <Ionicons name="restaurant" size={20} color={COLORS.muted} />
-                  </View>
-                )}
-
-                <View style={styles.foodDetails}>
-                  <Text style={styles.foodTitle} numberOfLines={1}>
-                    {slot.selectedOption.name}
-                  </Text>
-                  <Text style={styles.foodMetaText}>
-                    {slot.selectedOption.macros.calories} kcal  •  {slot.selectedOption.macros.protein}g protein
-                  </Text>
-                </View>
-              </View>
-
-              {/* Action Buttons: Clear primary action + icon buttons */}
-              <View style={styles.mealActions}>
-                <TouchableOpacity
-                  style={[styles.primaryActionBtn, isConsumed && styles.primaryActionBtnDone]}
-                  onPress={() => toggleConsumed(slot.id)}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons
-                    name={isConsumed ? 'checkmark-circle' : 'checkmark-circle-outline'}
-                    size={15}
-                    color={isConsumed ? '#059669' : COLORS.white}
-                  />
-                  <Text style={[styles.primaryActionText, isConsumed && styles.primaryActionTextDone]}>
-                    {isConsumed ? 'Eaten' : 'Mark as Eaten'}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.iconBtn}
-                  onPress={() => navigation.navigate('LogPlate', { preselectedSlot: slot.id })}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="camera-outline" size={17} color={COLORS.forest} />
-                </TouchableOpacity>
-
-                {slot.alternatives.length > 0 && (
-                  <TouchableOpacity
-                    style={styles.iconBtn}
-                    onPress={() => handleOpenSwapModal(slot)}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="swap-horizontal" size={17} color={COLORS.orangeHover} />
-                  </TouchableOpacity>
-                )}
-              </View>
-            </View>
+              {/* Right Action Button: Mark as Eaten */}
+              <TouchableOpacity
+                style={[styles.markAsEatenBtn, isConsumed && styles.markAsEatenBtnDone]}
+                onPress={() => toggleConsumed(slot.id)}
+                activeOpacity={0.8}
+              >
+                <Ionicons
+                  name={isConsumed ? 'checkmark-circle' : 'checkmark-circle-outline'}
+                  size={15}
+                  color={isConsumed ? '#059669' : COLORS.white}
+                />
+                <Text style={[styles.markAsEatenText, isConsumed && styles.markAsEatenTextDone]}>
+                  {isConsumed ? 'Eaten' : 'Mark as Eaten'}
+                </Text>
+              </TouchableOpacity>
+            </TouchableOpacity>
           );
         })}
       </ScrollView>
+
+      {/* Meal Detail / Action Sheet (Accessible by tapping any meal card) */}
+      <Modal
+        visible={!!activeSlotModal && !swapModalVisible}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setActiveSlotModal(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalSheet}>
+            <View style={styles.modalDragHandle} />
+
+            {activeSlotModal && (
+              <>
+                <View style={styles.modalHeaderRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.modalSlotLabel}>{activeSlotModal.title.toUpperCase()}</Text>
+                    <Text style={styles.modalDishTitle}>{activeSlotModal.selectedOption.name}</Text>
+                    <Text style={styles.modalTimeText}>{activeSlotModal.timeWindow}</Text>
+                  </View>
+                  <TouchableOpacity onPress={() => setActiveSlotModal(null)} style={styles.modalCloseBtn}>
+                    <Ionicons name="close" size={22} color={COLORS.forest} />
+                  </TouchableOpacity>
+                </View>
+
+                {activeSlotModal.selectedOption.imageUrl ? (
+                  <Image
+                    source={{ uri: activeSlotModal.selectedOption.imageUrl }}
+                    style={styles.modalFoodImage}
+                  />
+                ) : null}
+
+                {/* Nutrition Highlights */}
+                <View style={styles.modalMacroRow}>
+                  <View style={styles.modalMacroItem}>
+                    <Text style={styles.modalMacroValue}>{activeSlotModal.selectedOption.macros.calories}</Text>
+                    <Text style={styles.modalMacroLabel}>Calories</Text>
+                  </View>
+                  <View style={styles.modalMacroItem}>
+                    <Text style={[styles.modalMacroValue, { color: COLORS.orange }]}>
+                      {activeSlotModal.selectedOption.macros.protein}g
+                    </Text>
+                    <Text style={styles.modalMacroLabel}>Protein</Text>
+                  </View>
+                  <View style={styles.modalMacroItem}>
+                    <Text style={styles.modalMacroValue}>{activeSlotModal.selectedOption.portion}</Text>
+                    <Text style={styles.modalMacroLabel}>Portion</Text>
+                  </View>
+                </View>
+
+                {/* Clinical Note */}
+                <View style={styles.modalClinicalCallout}>
+                  <Ionicons name="leaf-outline" size={15} color={COLORS.forestLight} />
+                  <Text style={styles.modalClinicalText}>
+                    {activeSlotModal.selectedOption.clinicalNotes}
+                  </Text>
+                </View>
+
+                {/* Action Buttons */}
+                <View style={styles.modalActionButtonsRow}>
+                  <TouchableOpacity
+                    style={styles.modalCameraBtn}
+                    onPress={() => {
+                      const slotId = activeSlotModal.id;
+                      setActiveSlotModal(null);
+                      navigation.navigate('LogPlate', { preselectedSlot: slotId });
+                    }}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="camera-outline" size={16} color={COLORS.forest} />
+                    <Text style={styles.modalCameraText}>Photo Log</Text>
+                  </TouchableOpacity>
+
+                  {activeSlotModal.alternatives.length > 0 && (
+                    <TouchableOpacity
+                      style={styles.modalSwapBtn}
+                      onPress={() => handleOpenSwapModal(activeSlotModal)}
+                      activeOpacity={0.8}
+                    >
+                      <Ionicons name="swap-horizontal" size={16} color={COLORS.orangeHover} />
+                      <Text style={styles.modalSwapText}>Swap Dish</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
 
       {/* Alternatives Modal */}
       <Modal
@@ -232,38 +310,38 @@ export const TodayDietScreen = ({ navigation }: any) => {
             <View style={styles.modalDragHandle} />
             <View style={styles.modalHeaderRow}>
               <View>
-                <Text style={styles.modalTitle}>Meal Alternatives</Text>
-                <Text style={styles.modalSub}>For {selectedSlotForSwap?.title}</Text>
+                <Text style={styles.modalTitle}>Dietitian Alternatives</Text>
+                <Text style={styles.modalSub}>For {activeSlotModal?.title}</Text>
               </View>
-              <TouchableOpacity onPress={() => setSwapModalVisible(false)} style={styles.modalClose}>
+              <TouchableOpacity onPress={() => setSwapModalVisible(false)} style={styles.modalCloseBtn}>
                 <Ionicons name="close" size={22} color={COLORS.forest} />
               </TouchableOpacity>
             </View>
 
             <ScrollView style={styles.modalBodyScroll} showsVerticalScrollIndicator={false}>
-              {selectedSlotForSwap && (
+              {activeSlotModal && (
                 <>
-                  <Text style={styles.modalSectionLabel}>CURRENT</Text>
+                  <Text style={styles.modalSectionLabel}>CURRENT DISH</Text>
                   <View style={[styles.swapOptionCard, styles.swapOptionCardActive]}>
                     <View style={styles.swapOptionRow}>
-                      {selectedSlotForSwap.selectedOption.imageUrl ? (
+                      {activeSlotModal.selectedOption.imageUrl ? (
                         <Image
-                          source={{ uri: selectedSlotForSwap.selectedOption.imageUrl }}
+                          source={{ uri: activeSlotModal.selectedOption.imageUrl }}
                           style={styles.swapFoodThumb}
                         />
                       ) : null}
                       <View style={{ flex: 1, marginLeft: 10 }}>
-                        <Text style={styles.swapOptionTitle}>{selectedSlotForSwap.selectedOption.name}</Text>
+                        <Text style={styles.swapOptionTitle}>{activeSlotModal.selectedOption.name}</Text>
                         <Text style={styles.swapOptionMeta}>
-                          {selectedSlotForSwap.selectedOption.macros.calories} kcal • {selectedSlotForSwap.selectedOption.macros.protein}g protein
+                          {activeSlotModal.selectedOption.macros.calories} kcal • {activeSlotModal.selectedOption.macros.protein}g protein
                         </Text>
                       </View>
                       <Ionicons name="checkmark-circle" size={20} color={COLORS.forest} />
                     </View>
                   </View>
 
-                  <Text style={[styles.modalSectionLabel, { marginTop: 14 }]}>OPTIONS</Text>
-                  {selectedSlotForSwap.alternatives.map((alt) => (
+                  <Text style={[styles.modalSectionLabel, { marginTop: 14 }]}>APPROVED OPTIONS</Text>
+                  {activeSlotModal.alternatives.map((alt) => (
                     <TouchableOpacity
                       key={alt.id}
                       style={styles.swapOptionCard}
@@ -299,112 +377,169 @@ export const TodayDietScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F9F6',
+    backgroundColor: '#F5F7F5',
   },
   scrollContent: {
     padding: 16,
     paddingBottom: 32,
   },
 
-  // Minimal Date Strip
-  dateStrip: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-  dateItem: {
-    alignItems: 'center',
-    paddingVertical: 7,
-    paddingHorizontal: 10,
-    borderRadius: 12,
-    minWidth: 46,
-  },
-  dateItemActive: {
-    backgroundColor: COLORS.forest,
-  },
-  dayText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: COLORS.muted,
-    marginBottom: 2,
-  },
-  dayTextActive: {
-    color: '#D1E7D6',
-  },
-  dateText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: COLORS.forest,
-  },
-  dateTextActive: {
-    color: COLORS.white,
-  },
-
-  // Minimalist Hero Card
-  heroCard: {
+  // Top Greeting & Week Planner Card
+  topGreetingCard: {
     backgroundColor: COLORS.white,
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 16,
+    borderRadius: 24,
+    padding: 18,
+    marginBottom: 14,
     shadowColor: '#1A3020',
-    shadowOffset: { width: 0, height: 3 },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 8,
     elevation: 2,
   },
-  heroTopRow: {
+  greetingTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#1B3B22',
+  },
+  greetingSubtitle: {
+    fontSize: 13,
+    color: '#6B7280',
+    fontWeight: '500',
+    marginTop: 4,
+    marginBottom: 16,
+  },
+  weekRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
   },
-  greetingTitle: {
-    fontSize: 18,
+  dayCard: {
+    width: 48,
+    paddingVertical: 10,
+    borderRadius: 16,
+    backgroundColor: COLORS.white,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+    elevation: 1,
+  },
+  dayCardActive: {
+    backgroundColor: '#264329',
+    elevation: 3,
+    shadowColor: '#264329',
+    shadowOpacity: 0.2,
+  },
+  dayName: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#6B7280',
+    marginBottom: 4,
+  },
+  dayNameActive: {
+    color: '#D1E7D6',
+  },
+  dayNumber: {
+    fontSize: 16,
     fontWeight: '800',
-    color: COLORS.forest,
+    color: '#111827',
   },
-  calorieHighlight: {
+  dayNumberActive: {
+    color: COLORS.white,
+    fontWeight: '900',
+  },
+
+  // Progress Banner Card
+  progressCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 22,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 18,
+    shadowColor: '#1A3020',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  circleGauge: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 14,
+  },
+  gaugeRing: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 6,
+    borderColor: '#E5EFE7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gaugeNumberText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#1B3B22',
+  },
+  gaugeKcalText: {
+    fontSize: 10,
+    color: '#6B7280',
+    fontWeight: '500',
+    marginTop: 1,
+  },
+  progressInfoCol: {
+    flex: 1,
+  },
+  loggedMealsTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#1B3B22',
+  },
+  loggedMealsSub: {
     fontSize: 13,
-    fontWeight: '800',
-    color: COLORS.orangeHover,
+    color: '#6B7280',
+    fontWeight: '500',
+    marginTop: 3,
   },
-  progressTrack: {
-    height: 7,
-    backgroundColor: '#EEF4EF',
-    borderRadius: 4,
-    overflow: 'hidden',
-    marginBottom: 8,
+  leafIconContainer: {
+    paddingRight: 4,
   },
-  progressFill: {
-    height: '100%',
-    backgroundColor: COLORS.forest,
-    borderRadius: 4,
-  },
-  heroBottomRow: {
+
+  // Section Header Row
+  sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-  },
-  heroSubText: {
-    fontSize: 11,
-    color: COLORS.muted,
-    fontWeight: '600',
-  },
-
-  // Section Title
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: COLORS.forest,
-    marginBottom: 10,
+    alignItems: 'center',
+    marginBottom: 12,
     paddingHorizontal: 2,
   },
+  sectionTitle: {
+    fontSize: 19,
+    fontWeight: '800',
+    color: '#1B3B22',
+  },
+  viewAllPill: {
+    backgroundColor: '#E8F5E9',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
+  },
+  viewAllText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#264329',
+  },
 
-  // Ultra-Clean Meal Card
+  // Meal Cards
   mealCard: {
     backgroundColor: COLORS.white,
-    borderRadius: 16,
-    padding: 13,
-    marginBottom: 11,
+    borderRadius: 20,
+    padding: 12,
+    marginBottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
     shadowColor: '#1A3020',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
@@ -412,115 +547,57 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   mealCardDone: {
-    backgroundColor: '#FAFDFB',
-  },
-
-  mealHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  slotNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  slotNameText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: COLORS.forest,
-    marginLeft: 5,
-  },
-  slotTimeText: {
-    fontSize: 11,
-    color: COLORS.muted,
-    fontWeight: '500',
-    marginLeft: 4,
-  },
-  eatenBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#ECFDF5',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 8,
-  },
-  eatenBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#059669',
-    marginLeft: 3,
-  },
-
-  mealBody: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 10,
+    backgroundColor: '#FCFEFC',
   },
   foodThumb: {
-    width: 52,
-    height: 52,
-    borderRadius: 12,
+    width: 66,
+    height: 66,
+    borderRadius: 16,
     backgroundColor: '#F0F4F0',
   },
   placeholderThumb: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  foodDetails: {
+  foodDetailsCol: {
     flex: 1,
     marginLeft: 12,
+    marginRight: 8,
   },
   foodTitle: {
     fontSize: 14,
     fontWeight: '800',
-    color: COLORS.forest,
+    color: '#1B3B22',
+    lineHeight: 18,
   },
   foodMetaText: {
-    fontSize: 11,
-    color: COLORS.muted,
-    fontWeight: '600',
-    marginTop: 3,
+    fontSize: 12,
+    color: '#6B7280',
+    fontWeight: '500',
+    marginTop: 4,
   },
-
-  // Actions Row: 1 Primary button + 2 simple icon buttons
-  mealActions: {
+  markAsEatenBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  primaryActionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.forest,
-    paddingVertical: 7,
+    backgroundColor: '#264329',
+    paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 10,
-    flex: 1,
+    borderRadius: 14,
   },
-  primaryActionBtnDone: {
+  markAsEatenBtnDone: {
     backgroundColor: '#ECFDF5',
   },
-  primaryActionText: {
+  markAsEatenText: {
     fontSize: 11,
     fontWeight: '700',
     color: COLORS.white,
-    marginLeft: 5,
+    marginLeft: 4,
   },
-  primaryActionTextDone: {
+  markAsEatenTextDone: {
     color: '#059669',
   },
-  iconBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: '#F0F5F1',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 
-  // Modal
+  // Detail Modal Sheet
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.4)',
@@ -528,11 +605,11 @@ const styles = StyleSheet.create({
   },
   modalSheet: {
     backgroundColor: COLORS.white,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    maxHeight: '80%',
-    padding: 18,
-    paddingBottom: 28,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 20,
+    paddingBottom: 32,
+    maxHeight: '85%',
   },
   modalDragHandle: {
     width: 36,
@@ -540,29 +617,123 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: '#E0E6E1',
     alignSelf: 'center',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   modalHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: 12,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F4F0',
   },
-  modalTitle: {
-    fontSize: 16,
+  modalSlotLabel: {
+    fontSize: 10,
     fontWeight: '800',
+    color: COLORS.orangeHover,
+    letterSpacing: 0.6,
+  },
+  modalDishTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#1B3B22',
+    marginTop: 2,
+  },
+  modalTimeText: {
+    fontSize: 11,
+    color: '#6B7280',
+    marginTop: 2,
+  },
+  modalCloseBtn: {
+    padding: 4,
+  },
+  modalFoodImage: {
+    width: '100%',
+    height: 160,
+    borderRadius: 16,
+    marginBottom: 14,
+  },
+  modalMacroRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    backgroundColor: '#F5F7F5',
+    borderRadius: 14,
+    paddingVertical: 10,
+    marginBottom: 12,
+  },
+  modalMacroItem: {
+    alignItems: 'center',
+  },
+  modalMacroValue: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#1B3B22',
+  },
+  modalMacroLabel: {
+    fontSize: 10,
+    color: '#6B7280',
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  modalClinicalCallout: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#EBF5EE',
+    padding: 10,
+    borderRadius: 12,
+    marginBottom: 16,
+  },
+  modalClinicalText: {
+    fontSize: 11,
+    color: '#1B3B22',
+    marginLeft: 8,
+    flex: 1,
+    lineHeight: 16,
+    fontWeight: '500',
+  },
+  modalActionButtonsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  modalCameraBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F0F5F1',
+    paddingVertical: 11,
+    borderRadius: 12,
+  },
+  modalCameraText: {
+    fontSize: 12,
+    fontWeight: '700',
     color: COLORS.forest,
+    marginLeft: 6,
+  },
+  modalSwapBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFF4EB',
+    paddingVertical: 11,
+    borderRadius: 12,
+  },
+  modalSwapText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.orangeHover,
+    marginLeft: 6,
+  },
+
+  // Modal Alternatives
+  modalTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#1B3B22',
   },
   modalSub: {
     fontSize: 11,
-    color: COLORS.muted,
+    color: '#6B7280',
     marginTop: 1,
-  },
-  modalClose: {
-    padding: 4,
   },
   modalBodyScroll: {
     marginBottom: 8,
@@ -570,13 +741,13 @@ const styles = StyleSheet.create({
   modalSectionLabel: {
     fontSize: 10,
     fontWeight: '800',
-    color: COLORS.muted,
+    color: '#6B7280',
     letterSpacing: 0.5,
     marginBottom: 8,
   },
   swapOptionCard: {
     backgroundColor: '#F7F9F6',
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 10,
     marginBottom: 8,
   },
@@ -588,30 +759,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   swapFoodThumb: {
-    width: 42,
-    height: 42,
-    borderRadius: 8,
+    width: 44,
+    height: 44,
+    borderRadius: 10,
   },
   swapOptionTitle: {
     fontSize: 13,
     fontWeight: '800',
-    color: COLORS.forest,
+    color: '#1B3B22',
   },
   swapOptionMeta: {
-    fontSize: 10,
+    fontSize: 11,
     color: COLORS.orangeHover,
     fontWeight: '600',
     marginTop: 2,
   },
   selectPill: {
     backgroundColor: COLORS.orange,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: 8,
   },
   selectPillText: {
     color: COLORS.white,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
   },
 });
