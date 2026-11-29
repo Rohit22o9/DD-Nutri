@@ -1,7 +1,230 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { storage } from './storage';
-import { PatientProfile, MealSlot, PlateDiaryEntry, DietitianFeedbackItem } from '../types';
+import { PatientProfile, MealSlot, PlateDiaryEntry, DietitianFeedbackItem, ManagedPatient, NutritionistDashboardData } from '../types';
+
+export const DEFAULT_MANAGED_PATIENTS: ManagedPatient[] = [
+  {
+    id: 'dd-pat-1049',
+    name: 'Priya Sharma',
+    age: 32,
+    gender: 'Female',
+    bloodGroup: 'B+',
+    condition: 'Diabetic Glycemic Protocol',
+    planDuration: 'Month 2 of 6 (Day 42)',
+    mealsCompleted: 4,
+    totalMeals: 5,
+    complianceRate: 80,
+    status: 'compliant',
+    lastLoggedAt: '01:15 PM Today',
+    vitals: {
+      fastingGlucoseMgDl: 108,
+      glucoseStatus: 'Optimal',
+      bloodPressure: '118/76 mmHg',
+      currentWeightKg: 64.2,
+      targetWeightKg: 60.0,
+    },
+    todayPlates: [
+      {
+        id: 'seed-breakfast-1',
+        slotId: 'breakfast',
+        slotTitle: 'Breakfast 🌅',
+        foodName: 'Moong Dal Cheela + Spinach Dip',
+        imageUri: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600&auto=format&fit=crop&q=80',
+        consumedPercentage: 100,
+        cookingOil: 'Mustard 🫒 (1 tsp)',
+        saltLevel: 'Low',
+        patientNote: 'Felt very light & energetic after breakfast.',
+        loggedAt: '09:12 AM',
+        reviewed: true,
+        dietitianRemark: 'Great portion size and green balance! Keep it up 🌟',
+      },
+      {
+        id: 'plate-lunch-1',
+        slotId: 'lunch',
+        slotTitle: 'Lunch ☀️',
+        foodName: 'Jowar Roti + Low-Fat Paneer Bhurji',
+        imageUri: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600&auto=format&fit=crop&q=80',
+        consumedPercentage: 100,
+        cookingOil: 'Olive Oil 🌿',
+        saltLevel: 'Low',
+        patientNote: 'Had salad first before roti. No post-lunch crash.',
+        loggedAt: '01:15 PM',
+        reviewed: false,
+      },
+    ],
+    clinicalPrescriptionNotes: 'Stick to Vegetable Dalia Khichdi with low salt. 1 glass warm jeera water before bed.',
+  },
+  {
+    id: 'dd-pat-1052',
+    name: 'Rahul Verma',
+    age: 45,
+    gender: 'Male',
+    bloodGroup: 'O+',
+    condition: 'Cardio-Protective Protocol',
+    planDuration: 'Month 1 of 3 (Day 18)',
+    mealsCompleted: 1,
+    totalMeals: 5,
+    complianceRate: 20,
+    status: 'review_needed',
+    lastLoggedAt: '08:45 AM Today',
+    vitals: {
+      bloodPressure: '135/88 mmHg',
+      currentWeightKg: 82.5,
+      targetWeightKg: 75.0,
+    },
+    todayPlates: [
+      {
+        id: 'plate-rv-1',
+        slotId: 'breakfast',
+        slotTitle: 'Breakfast 🌅',
+        foodName: 'Oats Vegetable Upma + Flaxseed Powder',
+        imageUri: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600&auto=format&fit=crop&q=80',
+        consumedPercentage: 75,
+        cookingOil: 'Olive Oil 🌿',
+        saltLevel: 'Low',
+        patientNote: 'Missed morning walk due to office meeting.',
+        loggedAt: '08:45 AM',
+        reviewed: false,
+      },
+    ],
+    clinicalPrescriptionNotes: 'Strict low sodium (<2g/day). Take garlic-lemon water in morning.',
+  },
+  {
+    id: 'dd-pat-1055',
+    name: 'Anjali Mehta',
+    age: 28,
+    gender: 'Female',
+    bloodGroup: 'A+',
+    condition: 'PCOS & Insulin Balance',
+    planDuration: 'Month 3 of 6 (Day 74)',
+    mealsCompleted: 5,
+    totalMeals: 5,
+    complianceRate: 100,
+    status: 'compliant',
+    lastLoggedAt: '02:00 PM Today',
+    vitals: {
+      fastingGlucoseMgDl: 96,
+      glucoseStatus: 'Optimal',
+      currentWeightKg: 58.0,
+      targetWeightKg: 55.0,
+    },
+    todayPlates: [],
+    clinicalPrescriptionNotes: 'Inositol supplement with dinner. Spearmint tea in evening.',
+  },
+  {
+    id: 'dd-pat-1058',
+    name: 'Vikram Malhotra',
+    age: 52,
+    gender: 'Male',
+    bloodGroup: 'AB+',
+    condition: 'Type 2 Diabetes Intensive',
+    planDuration: 'Month 1 of 6 (Day 12)',
+    mealsCompleted: 2,
+    totalMeals: 5,
+    complianceRate: 40,
+    status: 'critical',
+    lastLoggedAt: '10:30 AM Today',
+    vitals: {
+      fastingGlucoseMgDl: 168,
+      glucoseStatus: 'Elevated',
+      bloodPressure: '142/90 mmHg',
+      currentWeightKg: 89.1,
+      targetWeightKg: 78.0,
+    },
+    todayPlates: [
+      {
+        id: 'plate-vm-1',
+        slotId: 'breakfast',
+        slotTitle: 'Breakfast 🌅',
+        foodName: 'Besan Cheela with Paneer Stuffing',
+        imageUri: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&auto=format&fit=crop&q=80',
+        consumedPercentage: 100,
+        cookingOil: 'Desi Ghee 🧈',
+        saltLevel: 'Standard',
+        patientNote: 'Fasting sugar was 168 mg/dL today.',
+        loggedAt: '10:30 AM',
+        reviewed: false,
+      },
+    ],
+    clinicalPrescriptionNotes: 'URGENT: Fasting sugar elevated. Restrict evening starchy carbs. Call scheduled for tomorrow 11 AM.',
+  },
+  {
+    id: 'dd-pat-1061',
+    name: 'Sneha Patel',
+    age: 36,
+    gender: 'Female',
+    bloodGroup: 'O+',
+    condition: 'Weight Loss & High Protein',
+    planDuration: 'Month 2 of 4 (Day 36)',
+    mealsCompleted: 4,
+    totalMeals: 5,
+    complianceRate: 80,
+    status: 'compliant',
+    lastLoggedAt: '01:30 PM Today',
+    vitals: {
+      currentWeightKg: 61.0,
+      targetWeightKg: 57.0,
+    },
+    todayPlates: [],
+  },
+  {
+    id: 'dd-pat-1064',
+    name: 'Amit Deshmukh',
+    age: 41,
+    gender: 'Male',
+    bloodGroup: 'B+',
+    condition: 'Hypertension & DASH Protocol',
+    planDuration: 'Month 4 of 6 (Day 110)',
+    mealsCompleted: 3,
+    totalMeals: 5,
+    complianceRate: 60,
+    status: 'compliant',
+    lastLoggedAt: '12:45 PM Today',
+    vitals: {
+      bloodPressure: '124/82 mmHg',
+      currentWeightKg: 76.4,
+      targetWeightKg: 72.0,
+    },
+    todayPlates: [],
+  },
+];
+
+export const DEFAULT_NUTRITIONIST_DASHBOARD: NutritionistDashboardData = {
+  nutritionist: {
+    id: 'DD-RD-402',
+    name: 'Dt. Ananya Gupta, M.Sc.',
+    qualification: 'Senior Clinical Nutritionist • Lead Dietitian',
+    avatarUrl: 'https://images.unsplash.com/photo-1594824813589-cfb297b6058e?w=400&auto=format&fit=crop&q=80',
+    totalActivePatients: 28,
+    pendingReviewsCount: 3,
+    todayAdherenceRate: 86.4,
+  },
+  weeklyCompliance: [
+    { day: 'Mon', rate: 88, mealsLogged: 122 },
+    { day: 'Tue', rate: 92, mealsLogged: 129 },
+    { day: 'Wed', rate: 85, mealsLogged: 119 },
+    { day: 'Thu', rate: 90, mealsLogged: 126 },
+    { day: 'Fri', rate: 94, mealsLogged: 132 },
+    { day: 'Sat', rate: 86, mealsLogged: 120 },
+    { day: 'Sun', rate: 91, mealsLogged: 127 },
+  ],
+  conditionDistribution: [
+    { condition: 'Diabetic Glycemic', patientCount: 13, color: '#264329', percentage: 46 },
+    { condition: 'Weight Management', patientCount: 7, color: '#ED8533', percentage: 25 },
+    { condition: 'PCOS & Hormonal', patientCount: 5, color: '#8B5CF6', percentage: 18 },
+    { condition: 'Cardio-Hypertension', patientCount: 3, color: '#10B981', percentage: 11 },
+  ],
+  glucoseTrends: [
+    { week: 'W1', avgGlucose: 142 },
+    { week: 'W2', avgGlucose: 134 },
+    { week: 'W3', avgGlucose: 126 },
+    { week: 'W4', avgGlucose: 119 },
+    { week: 'W5', avgGlucose: 112 },
+    { week: 'W6', avgGlucose: 108 },
+  ],
+  patients: DEFAULT_MANAGED_PATIENTS,
+};
 
 /**
  * Production-Ready Nutrition Client API
@@ -392,6 +615,97 @@ class MobileNutritionApi {
         message: 'Your question has been sent to Dt. Ananya Gupta. You will receive a response within 2 hours.',
       };
     }
+  }
+
+  // Nutritionist / Dietitian Admin Portal APIs
+  async getNutritionistDashboardData(): Promise<NutritionistDashboardData> {
+    try {
+      const res = await this.request<{ success: boolean; data: NutritionistDashboardData }>('/dietitian/dashboard');
+      return res.data;
+    } catch {
+      // Connect live with patient plate diary from storage so Priya's actions appear dynamically
+      const livePlates = await storage.getPlateDiary();
+      const updatedPatients = DEFAULT_MANAGED_PATIENTS.map((p) => {
+        if (p.id === 'dd-pat-1049' && livePlates.length > 0) {
+          const pendingCount = livePlates.filter((pl) => !pl.reviewed).length;
+          return {
+            ...p,
+            todayPlates: livePlates,
+            mealsCompleted: Math.min(5, Math.max(p.mealsCompleted, livePlates.length)),
+            status: (pendingCount > 0 ? 'review_needed' : 'compliant') as any,
+          };
+        }
+        return p;
+      });
+
+      const totalPending = updatedPatients.reduce(
+        (sum, p) => sum + p.todayPlates.filter((pl) => !pl.reviewed).length,
+        0
+      );
+
+      return {
+        ...DEFAULT_NUTRITIONIST_DASHBOARD,
+        nutritionist: {
+          ...DEFAULT_NUTRITIONIST_DASHBOARD.nutritionist,
+          pendingReviewsCount: totalPending,
+        },
+        patients: updatedPatients,
+      };
+    }
+  }
+
+  async reviewPatientPlate(
+    patientId: string,
+    plateId: string,
+    remark: string,
+    nextMealGuidance?: string
+  ): Promise<boolean> {
+    try {
+      await this.request('/dietitian/review-plate', {
+        method: 'POST',
+        body: JSON.stringify({ patientId, plateId, remark, nextMealGuidance }),
+      });
+    } catch {}
+
+    // Update locally in storage for Priya
+    if (patientId === 'dd-pat-1049') {
+      const currentDiary = await storage.getPlateDiary();
+      const updated = currentDiary.map((pl) =>
+        pl.id === plateId ? { ...pl, reviewed: true, dietitianRemark: remark } : pl
+      );
+      await storage.savePlateDiary(updated);
+    }
+
+    return true;
+  }
+
+  async onboardNewPatient(data: Partial<ManagedPatient>): Promise<ManagedPatient> {
+    const newPatient: ManagedPatient = {
+      id: `dd-pat-${Math.floor(1000 + Math.random() * 9000)}`,
+      name: data.name || 'New Patient',
+      age: data.age || 30,
+      gender: data.gender || 'Female',
+      bloodGroup: data.bloodGroup || 'B+',
+      condition: data.condition || 'Diabetic Friendly Care',
+      planDuration: 'Month 1 of 3 (Day 1)',
+      mealsCompleted: 0,
+      totalMeals: 5,
+      complianceRate: 0,
+      status: 'compliant',
+      lastLoggedAt: 'Just Enrolled',
+      vitals: {
+        fastingGlucoseMgDl: data.vitals?.fastingGlucoseMgDl || 110,
+        glucoseStatus: 'Optimal',
+        bloodPressure: data.vitals?.bloodPressure || '120/80 mmHg',
+        currentWeightKg: data.vitals?.currentWeightKg || 65,
+        targetWeightKg: data.vitals?.targetWeightKg || 60,
+      },
+      todayPlates: [],
+      clinicalPrescriptionNotes: data.clinicalPrescriptionNotes || 'Personalized clinical nutrition protocol assigned.',
+    };
+
+    DEFAULT_MANAGED_PATIENTS.unshift(newPatient);
+    return newPatient;
   }
 }
 

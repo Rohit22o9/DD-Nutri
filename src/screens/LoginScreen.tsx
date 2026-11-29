@@ -62,6 +62,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
     }, 600);
   };
 
+  const handleQuickNutritionistDemo = () => {
+    setIdentifier('dr.ananya@dailydrop.in');
+    setPassword('NutritionistLead#2026');
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      onLoginSuccess('dd_nutri_jwt_token_nutritionist_99182', {
+        id: 'DD-RD-402',
+        name: 'Dt. Ananya Gupta, M.Sc.',
+        role: 'nutritionist',
+        qualification: 'Senior Clinical Nutritionist • Lead Dietitian',
+      });
+    }, 600);
+  };
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -176,9 +191,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
             activeOpacity={0.8}
           >
             <Ionicons name="person-circle-outline" size={20} color={COLORS.orange} />
-            <View style={{ marginLeft: 8 }}>
+            <View style={{ marginLeft: 8, flex: 1 }}>
               <Text style={styles.demoBtnTitle}>Quick Sign-In as Priya Sharma</Text>
               <Text style={styles.demoBtnSubtitle}>Pre-loaded 6-Month Diabetic Plan & Dietitian Feed</Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.nutritionistDemoBtn}
+            onPress={handleQuickNutritionistDemo}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="medkit-outline" size={20} color={COLORS.forest} />
+            <View style={{ marginLeft: 8, flex: 1 }}>
+              <Text style={styles.nutritionistDemoTitle}>Sign-In as Dt. Ananya Gupta 🩺</Text>
+              <Text style={styles.nutritionistDemoSubtitle}>Nutritionist Dashboard • All Patient Status & Analytics</Text>
             </View>
           </TouchableOpacity>
         </View>
@@ -372,6 +399,26 @@ const styles = StyleSheet.create({
     color: COLORS.orangeHover,
   },
   demoBtnSubtitle: {
+    fontSize: 10,
+    color: COLORS.muted,
+    marginTop: 2,
+  },
+  nutritionistDemoBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F0FDF4',
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#BBF7D0',
+    marginTop: 10,
+  },
+  nutritionistDemoTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: COLORS.forest,
+  },
+  nutritionistDemoSubtitle: {
     fontSize: 10,
     color: COLORS.muted,
     marginTop: 2,

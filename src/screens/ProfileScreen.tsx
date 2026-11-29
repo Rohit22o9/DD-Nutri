@@ -15,7 +15,13 @@ import { storage } from '../services/storage';
 import { DEFAULT_PATIENT } from '../services/api';
 import { SecurityBadge } from '../components/SecurityBadge';
 
-export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
+export const ProfileScreen = ({
+  onLogout,
+  onSwitchToNutritionist,
+}: {
+  onLogout: () => void;
+  onSwitchToNutritionist?: () => void;
+}) => {
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [profile, setProfile] = useState(DEFAULT_PATIENT);
 
@@ -218,6 +224,33 @@ export const ProfileScreen = ({ onLogout }: { onLogout: () => void }) => {
             <Text style={styles.bookConsultText}>Book 1-on-1 Video Consultation</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Nutritionist & Clinical Portal Switcher */}
+        {onSwitchToNutritionist ? (
+          <View style={styles.portalCard}>
+            <View style={styles.portalHeaderRow}>
+              <View style={styles.portalIconCircle}>
+                <Ionicons name="stats-chart" size={18} color={COLORS.white} />
+              </View>
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={styles.portalTitle}>Clinical Nutritionist Portal 🩺</Text>
+                <Text style={styles.portalSubtitle}>
+                  Monitor all active patients, review live plates & view analytical compliance charts
+                </Text>
+              </View>
+            </View>
+
+            <TouchableOpacity
+              style={styles.portalSwitchBtn}
+              onPress={onSwitchToNutritionist}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="medkit-outline" size={16} color={COLORS.white} />
+              <Text style={styles.portalSwitchBtnText}>Open Nutritionist Dashboard</Text>
+              <Ionicons name="arrow-forward" size={16} color={COLORS.white} />
+            </TouchableOpacity>
+          </View>
+        ) : null}
 
         {/* Privacy & App Controls */}
         <View style={styles.card}>
@@ -533,6 +566,58 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     marginLeft: 6,
+  },
+
+  portalCard: {
+    backgroundColor: '#0F2617',
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 16,
+    shadowColor: '#0F2617',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  portalHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  portalIconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  portalTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  portalSubtitle: {
+    fontSize: 10,
+    color: '#A7D4B2',
+    lineHeight: 14,
+    marginTop: 2,
+  },
+  portalSwitchBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.forest,
+    borderRadius: 12,
+    height: 44,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  portalSwitchBtnText: {
+    color: COLORS.white,
+    fontSize: 12,
+    fontWeight: '800',
+    marginHorizontal: 8,
   },
 
   settingItem: {

@@ -47,6 +47,7 @@ export interface MealSlot {
 export interface PatientProfile {
   id: string;
   name: string;
+  role?: 'patient' | 'nutritionist';
   age: number;
   gender: string;
   bloodGroup: string;
@@ -104,3 +105,56 @@ export interface PlateDiaryEntry {
   reviewed: boolean;
   dietitianRemark?: string;
 }
+
+export interface ManagedPatient {
+  id: string;
+  name: string;
+  age: number;
+  gender: string;
+  bloodGroup: string;
+  condition: string;
+  planDuration: string;
+  mealsCompleted: number;
+  totalMeals: number;
+  complianceRate: number; // percentage
+  status: 'compliant' | 'review_needed' | 'critical';
+  lastLoggedAt: string;
+  vitals: {
+    fastingGlucoseMgDl?: number;
+    glucoseStatus?: 'Optimal' | 'Borderline' | 'Elevated';
+    bloodPressure?: string;
+    currentWeightKg: number;
+    targetWeightKg: number;
+  };
+  todayPlates: PlateDiaryEntry[];
+  clinicalPrescriptionNotes?: string;
+}
+
+export interface NutritionistDashboardData {
+  nutritionist: {
+    id: string;
+    name: string;
+    qualification: string;
+    avatarUrl?: string;
+    totalActivePatients: number;
+    pendingReviewsCount: number;
+    todayAdherenceRate: number;
+  };
+  weeklyCompliance: {
+    day: string;
+    rate: number; // e.g. 92%
+    mealsLogged: number;
+  }[];
+  conditionDistribution: {
+    condition: string;
+    patientCount: number;
+    color: string;
+    percentage: number;
+  }[];
+  glucoseTrends: {
+    week: string;
+    avgGlucose: number;
+  }[];
+  patients: ManagedPatient[];
+}
+

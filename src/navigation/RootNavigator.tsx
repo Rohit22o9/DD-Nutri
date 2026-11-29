@@ -12,7 +12,12 @@ import { ProfileScreen } from '../screens/ProfileScreen';
 
 const Tab = createBottomTabNavigator();
 
-export const RootNavigator = ({ onLogout }: { onLogout: () => void }) => {
+interface RootNavigatorProps {
+  onLogout: () => void;
+  onSwitchToNutritionist?: () => void;
+}
+
+export const RootNavigator = ({ onLogout, onSwitchToNutritionist }: RootNavigatorProps) => {
   return (
     <Tab.Navigator
       initialRouteName="TodayDiet"
@@ -118,7 +123,12 @@ export const RootNavigator = ({ onLogout }: { onLogout: () => void }) => {
           ),
         }}
       >
-        {() => <ProfileScreen onLogout={onLogout} />}
+        {() => (
+          <ProfileScreen
+            onLogout={onLogout}
+            onSwitchToNutritionist={onSwitchToNutritionist}
+          />
+        )}
       </Tab.Screen>
     </Tab.Navigator>
   );
