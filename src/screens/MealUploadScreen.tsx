@@ -24,8 +24,8 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
   const [selectedSlot, setSelectedSlot] = useState<MealSlotId>(preselectedSlot || 'lunch');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [portionConsumed, setPortionConsumed] = useState<number>(100);
-  const [cookingOil, setCookingOil] = useState('Mustard Oil (1 tsp)');
-  const [saltLevel, setSaltLevel] = useState<'Low' | 'Medium' | 'Standard'>('Low');
+  const [cookingOil, setCookingOil] = useState('Mustard 🫒');
+  const [saltLevel, setSaltLevel] = useState<'Low 🧂' | 'Medium 🧂' | 'Standard 🧂'>('Low 🧂');
   const [patientNote, setPatientNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [diaryEntries, setDiaryEntries] = useState<PlateDiaryEntry[]>([]);
@@ -40,16 +40,16 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
       const initialSeed: PlateDiaryEntry = {
         id: 'seed-breakfast-1',
         slotId: 'breakfast',
-        slotTitle: 'Nourishing Breakfast',
-        foodName: 'Moong Dal Cheela + Spinach Dip',
+        slotTitle: 'Breakfast 🌅',
+        foodName: 'Moong Dal Cheela + Dip',
         imageUri: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600&auto=format&fit=crop&q=80',
         consumedPercentage: 100,
-        cookingOil: 'Mustard Oil (1 tsp)',
+        cookingOil: 'Mustard 🫒',
         saltLevel: 'Low',
-        patientNote: 'Felt very energetic after breakfast. Finished both cheelas easily.',
+        patientNote: 'Felt very light & energetic.',
         loggedAt: '09:12 AM',
         reviewed: true,
-        dietitianRemark: 'Excellent plate composition! Keep this exact portion size.',
+        dietitianRemark: 'Great portion size and green balance! Keep it up 🌟',
       };
       setDiaryEntries([initialSeed]);
       await storage.savePlateDiary([initialSeed]);
@@ -74,7 +74,7 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
   const handleCaptureCamera = async () => {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert('Camera Access Required', 'Please enable camera permission in device settings to photograph your meal plate.');
+      Alert.alert('Camera Permission Required', 'Please enable camera permission in settings to take a photo of your plate.');
       return;
     }
 
@@ -101,96 +101,114 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
 
   const handleSubmitPlate = async () => {
     if (!photoUri) {
-      Alert.alert('Plate Photo Required', 'Please snap or select a photo of your meal plate before submitting for dietitian clinical review.');
+      Alert.alert('Photo Needed 📷', 'Please take or select a meal plate picture before submitting.');
       return;
     }
 
     setSubmitting(true);
     try {
       const slotTitles: Record<MealSlotId, string> = {
-        morning_elixir: 'Morning Elixir',
-        breakfast: 'Nourishing Breakfast',
-        lunch: 'Balanced Clinical Lunch',
-        evening_snack: 'Afternoon Rejuvenation',
-        dinner: 'Light Digestive Dinner',
+        morning_elixir: 'Morning 🌿',
+        breakfast: 'Breakfast 🌅',
+        lunch: 'Lunch ☀️',
+        evening_snack: 'Snack ☕',
+        dinner: 'Dinner 🌙',
       };
 
       await mobileNutritionApi.submitPlateLog({
         slotId: selectedSlot,
         slotTitle: slotTitles[selectedSlot],
-        foodName: selectedSlot === 'lunch' ? 'Jowar Roti + Paneer Bhurji + Sprouts' : `${slotTitles[selectedSlot]} Plate`,
+        foodName: selectedSlot === 'lunch' ? 'Jowar Roti + Paneer Bhurji' : `${slotTitles[selectedSlot]} Plate`,
         imageUri: photoUri,
         consumedPercentage: portionConsumed,
         cookingOil,
-        saltLevel,
+        saltLevel: saltLevel.includes('Low') ? 'Low' : saltLevel.includes('Medium') ? 'Medium' : 'Standard',
         patientNote: patientNote.trim(),
       });
 
       Alert.alert(
-        'Plate Logged Successfully! 🎉',
-        'Your meal plate has been queued for Dt. Ananya Gupta. You will receive clinical feedback and next meal guidance.',
-        [{ text: 'View Today Diet', onPress: () => navigation.navigate('TodayDiet') }]
+        'Plate Logged! 🎉',
+        'Submitted to your dietitian. You will receive feedback shortly.',
+        [{ text: 'OK', onPress: () => navigation.navigate('TodayDiet') }]
       );
 
       setPhotoUri(null);
       setPatientNote('');
       loadDiary();
     } catch {
-      Alert.alert('Submission Error', 'Failed to upload plate log. Please try again.');
+      Alert.alert('Upload Error', 'Could not upload plate log. Please try again.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const oilPresets = [
-    'Mustard Oil (1 tsp)',
-    'Olive Oil (1 tsp)',
-    'Desi Ghee (0.5 tsp)',
-    'No Oil / Air-Fried',
+  const oilOptions = [
+    'Mustard 🫒',
+    'Olive Oil 🌿',
+    'Desi Ghee 🧈',
+    'No Oil 🍃',
+  ];
+
+  const mealSlotsList: { id: MealSlotId; label: string }[] = [
+    { id: 'breakfast', label: 'Breakfast 🌅' },
+    { id: 'lunch', label: 'Lunch ☀️' },
+    { id: 'evening_snack', label: 'Snack ☕' },
+    { id: 'dinner', label: 'Dinner 🌙' },
+  ];
+
+  const portionOptions = [
+    { pct: 100, label: '100% 😋' },
+    { pct: 75, label: '75% 👍' },
+    { pct: 50, label: '50% 🥣' },
+    { pct: 25, label: '25% 🤏' },
+  ];
+
+  const saltOptions: ('Low 🧂' | 'Medium 🧂' | 'Standard 🧂')[] = [
+    'Low 🧂',
+    'Medium 🧂',
+    'Standard 🧂',
   ];
 
   return (
     <View style={styles.container}>
       <Header
-        title="Log Plate Diary"
-        subtitle="Clinical Photo Compliance & Review"
+        title="Log Plate"
+        subtitle="Photo Diary & Review"
         onNotificationPress={() => navigation.navigate('Feedback')}
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Main Photo Capture Card - Clean, soft, no harsh borders */}
+        {/* Main Card */}
         <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <View>
-              <Text style={styles.cardTitle}>Photograph Your Plate</Text>
-              <Text style={styles.cardSubtitle}>
-                Dietitian verifies portions, vegetable ratios, and oil sheen
-              </Text>
-            </View>
-          </View>
+          <Text style={styles.cardTitle}>Photograph Your Plate 📸</Text>
+          <Text style={styles.cardSubtitle}>
+            Dietitian checks your portion size & veggies
+          </Text>
 
+          {/* Photo Viewfinder / Preview */}
           {photoUri ? (
             <View style={styles.previewContainer}>
               <Image source={{ uri: photoUri }} style={styles.previewImage} />
               <View style={styles.previewOverlay}>
                 <View style={styles.verifiedTag}>
                   <Ionicons name="checkmark-circle" size={14} color="#10B981" />
-                  <Text style={styles.verifiedText}>Photo Ready</Text>
+                  <Text style={styles.verifiedText}>Ready</Text>
                 </View>
                 <TouchableOpacity
                   style={styles.retakeBtn}
                   onPress={() => setPhotoUri(null)}
+                  activeOpacity={0.8}
                 >
-                  <Ionicons name="trash-outline" size={14} color={COLORS.white} />
+                  <Ionicons name="trash-outline" size={13} color={COLORS.white} />
                   <Text style={styles.retakeText}>Retake</Text>
                 </TouchableOpacity>
               </View>
             </View>
           ) : (
             <View style={styles.cameraPlaceholder}>
-              <Ionicons name="camera-outline" size={40} color={COLORS.forest} />
-              <Text style={styles.cameraPromptText}>Take a clear photo from above</Text>
-              <Text style={styles.cameraPromptSub}>Good lighting ensures accurate portion detection</Text>
+              <Ionicons name="camera-outline" size={38} color={COLORS.forest} />
+              <Text style={styles.cameraPromptText}>Take a photo from above 🌟</Text>
+              <Text style={styles.cameraPromptSub}>Good lighting gives best accuracy</Text>
 
               <View style={styles.photoActionsRow}>
                 <TouchableOpacity
@@ -198,7 +216,7 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
                   onPress={handleCaptureCamera}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="camera" size={16} color={COLORS.white} />
+                  <Ionicons name="camera" size={15} color={COLORS.white} />
                   <Text style={styles.cameraActionBtnText}>Take Photo</Text>
                 </TouchableOpacity>
 
@@ -207,7 +225,7 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
                   onPress={handlePickFromGallery}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="images-outline" size={16} color={COLORS.forest} />
+                  <Ionicons name="images-outline" size={15} color={COLORS.forest} />
                   <Text style={styles.galleryActionBtnText}>Upload</Text>
                 </TouchableOpacity>
 
@@ -216,47 +234,36 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
                   onPress={handleUseDemoPhoto}
                   activeOpacity={0.7}
                 >
-                  <Text style={styles.demoLinkText}>Demo Photo</Text>
+                  <Text style={styles.demoLinkText}>Demo ⚡</Text>
                 </TouchableOpacity>
               </View>
             </View>
           )}
 
-          {/* Meal Slot Selector - Clean Horizontal Tabs */}
+          {/* Prescribed Meal Tabs */}
           <Text style={styles.fieldHeading}>Prescribed Meal</Text>
           <View style={styles.tabsRow}>
-            {(['breakfast', 'lunch', 'evening_snack', 'dinner'] as MealSlotId[]).map((slot) => {
-              const active = selectedSlot === slot;
-              const labels: Record<string, string> = {
-                breakfast: 'Breakfast',
-                lunch: 'Lunch',
-                evening_snack: 'Snack',
-                dinner: 'Dinner',
-              };
+            {mealSlotsList.map((m) => {
+              const active = selectedSlot === m.id;
               return (
                 <TouchableOpacity
-                  key={slot}
+                  key={m.id}
                   style={[styles.tabItem, active && styles.tabItemActive]}
-                  onPress={() => setSelectedSlot(slot)}
+                  onPress={() => setSelectedSlot(m.id)}
                   activeOpacity={0.7}
                 >
-                  <Text style={[styles.tabText, active && styles.tabTextActive]}>
-                    {labels[slot]}
+                  <Text style={[styles.tabText, active && styles.tabTextActive]} numberOfLines={1}>
+                    {m.label}
                   </Text>
                 </TouchableOpacity>
               );
             })}
           </View>
 
-          {/* Portion Finished Selector - Clean Segmented Row */}
+          {/* Portion Finished - Fits on 1 single line with no awkward wrapping! */}
           <Text style={styles.fieldHeading}>Portion Finished</Text>
           <View style={styles.portionSegmentRow}>
-            {[
-              { pct: 100, label: '100% Finished' },
-              { pct: 75, label: '75% Mostly' },
-              { pct: 50, label: '50% Half' },
-              { pct: 25, label: '25% Little' },
-            ].map((p) => {
+            {portionOptions.map((p) => {
               const active = portionConsumed === p.pct;
               return (
                 <TouchableOpacity
@@ -276,7 +283,7 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
           {/* Cooking Oil Used */}
           <Text style={styles.fieldHeading}>Cooking Oil Used</Text>
           <View style={styles.chipsRow}>
-            {oilPresets.map((oil) => {
+            {oilOptions.map((oil) => {
               const active = cookingOil === oil;
               return (
                 <TouchableOpacity
@@ -296,7 +303,7 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
           {/* Salt Level */}
           <Text style={styles.fieldHeading}>Salt Level</Text>
           <View style={styles.chipsRow}>
-            {(['Low', 'Medium', 'Standard'] as const).map((level) => {
+            {saltOptions.map((level) => {
               const active = saltLevel === level;
               return (
                 <TouchableOpacity
@@ -306,7 +313,7 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
                   activeOpacity={0.7}
                 >
                   <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                    {level} Salt
+                    {level}
                   </Text>
                 </TouchableOpacity>
               );
@@ -314,18 +321,18 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
           </View>
 
           {/* Patient Note */}
-          <Text style={styles.fieldHeading}>Notes for Dietitian (Optional)</Text>
+          <Text style={styles.fieldHeading}>Note for Dietitian ✍️ (Optional)</Text>
           <TextInput
             style={styles.noteInput}
             value={patientNote}
             onChangeText={setPatientNote}
-            placeholder="e.g., Felt full quickly, mild spice level..."
+            placeholder="e.g., Felt full, spice level..."
             placeholderTextColor={COLORS.subtle}
             multiline
             numberOfLines={2}
           />
 
-          {/* Submit Plate Log Button */}
+          {/* Submit Button */}
           <TouchableOpacity
             style={[styles.submitBtn, submitting && styles.submitBtnDisabled]}
             onPress={handleSubmitPlate}
@@ -336,8 +343,8 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
               <ActivityIndicator color={COLORS.white} size="small" />
             ) : (
               <View style={styles.submitBtnContent}>
-                <Ionicons name="cloud-upload-outline" size={18} color={COLORS.white} />
-                <Text style={styles.submitBtnText}>Submit Plate for Clinical Review</Text>
+                <Ionicons name="cloud-upload-outline" size={17} color={COLORS.white} />
+                <Text style={styles.submitBtnText}>Submit Meal Plate 🚀</Text>
               </View>
             )}
           </TouchableOpacity>
@@ -345,7 +352,7 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
 
         {/* Plate History Log Feed */}
         <View style={styles.historySection}>
-          <Text style={styles.historyHeading}>Recent Plate Uploads</Text>
+          <Text style={styles.historyHeading}>Recent Plates 🍽️</Text>
 
           {diaryEntries.map((entry) => (
             <View key={entry.id} style={styles.historyCard}>
@@ -361,14 +368,13 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
                 <Image source={{ uri: entry.imageUri }} style={styles.historyImage} />
               ) : null}
 
-              {/* Clean meta line */}
               <Text style={styles.historyMeta}>
-                Finished: {entry.consumedPercentage}%  •  {entry.cookingOil}  •  {entry.saltLevel} Salt
+                {entry.consumedPercentage}% eaten • {entry.cookingOil} • {entry.saltLevel} Salt
               </Text>
 
               {entry.dietitianRemark && (
                 <View style={styles.dietitianRemarkCard}>
-                  <Ionicons name="chatbubble-ellipses" size={14} color="#059669" />
+                  <Ionicons name="chatbubble-ellipses" size={13} color="#059669" />
                   <View style={{ marginLeft: 6, flex: 1 }}>
                     <Text style={styles.dietitianRemarkTitle}>Dt. Ananya Gupta</Text>
                     <Text style={styles.dietitianRemarkText}>{entry.dietitianRemark}</Text>
@@ -386,93 +392,92 @@ export const MealUploadScreen = ({ route, navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F9F6',
+    backgroundColor: '#F5F7F5',
   },
   scrollContent: {
     padding: 16,
-    paddingBottom: 36,
+    paddingBottom: 32,
   },
 
   card: {
     backgroundColor: COLORS.white,
-    borderRadius: 20,
+    borderRadius: 24,
     padding: 18,
-    marginBottom: 20,
+    marginBottom: 18,
     shadowColor: '#1A3020',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
     elevation: 2,
   },
-  cardHeader: {
-    marginBottom: 14,
-  },
   cardTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '800',
-    color: COLORS.forest,
+    color: '#1B3B22',
   },
   cardSubtitle: {
-    fontSize: 11,
-    color: COLORS.muted,
+    fontSize: 12,
+    color: '#6B7280',
     marginTop: 2,
+    marginBottom: 14,
   },
 
   cameraPlaceholder: {
-    backgroundColor: '#F4F7F4',
-    borderRadius: 16,
-    padding: 24,
+    backgroundColor: '#F3F6F4',
+    borderRadius: 18,
+    paddingVertical: 20,
+    paddingHorizontal: 16,
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 14,
   },
   cameraPromptText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
-    color: COLORS.forest,
-    marginTop: 8,
+    color: '#1B3B22',
+    marginTop: 6,
   },
   cameraPromptSub: {
     fontSize: 11,
-    color: COLORS.muted,
-    marginTop: 2,
+    color: '#6B7280',
+    marginTop: 1,
   },
   photoActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 16,
+    marginTop: 14,
   },
   cameraActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.forest,
-    paddingVertical: 9,
-    paddingHorizontal: 16,
+    backgroundColor: '#264329',
+    paddingVertical: 8,
+    paddingHorizontal: 14,
     borderRadius: 12,
   },
   cameraActionBtnText: {
     color: COLORS.white,
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
-    marginLeft: 5,
+    marginLeft: 4,
   },
   galleryActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EBF5EE',
-    paddingVertical: 9,
+    backgroundColor: '#E8F5E9',
+    paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: 12,
   },
   galleryActionBtnText: {
-    color: COLORS.forest,
-    fontSize: 12,
+    color: '#264329',
+    fontSize: 11,
     fontWeight: '700',
-    marginLeft: 5,
+    marginLeft: 4,
   },
   demoLinkBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 8,
+    paddingVertical: 7,
+    paddingHorizontal: 6,
   },
   demoLinkText: {
     color: COLORS.orangeHover,
@@ -484,11 +489,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: 'hidden',
     position: 'relative',
-    marginBottom: 16,
+    marginBottom: 14,
   },
   previewImage: {
     width: '100%',
-    height: 200,
+    height: 190,
     borderRadius: 16,
   },
   previewOverlay: {
@@ -503,10 +508,10 @@ const styles = StyleSheet.create({
   verifiedTag: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    backgroundColor: 'rgba(255,255,255,0.94)',
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
+    paddingVertical: 4,
+    borderRadius: 10,
   },
   verifiedText: {
     fontSize: 11,
@@ -517,30 +522,29 @@ const styles = StyleSheet.create({
   retakeBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(220, 38, 38, 0.85)',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 12,
+    backgroundColor: 'rgba(220, 38, 38, 0.88)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
   },
   retakeText: {
     color: COLORS.white,
     fontSize: 11,
     fontWeight: '700',
-    marginLeft: 4,
+    marginLeft: 3,
   },
 
   fieldHeading: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: COLORS.muted,
-    letterSpacing: 0.4,
-    marginBottom: 8,
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1B3B22',
+    marginBottom: 7,
     marginTop: 10,
   },
   tabsRow: {
     flexDirection: 'row',
-    backgroundColor: '#F0F4F0',
-    borderRadius: 12,
+    backgroundColor: '#EDF2EE',
+    borderRadius: 14,
     padding: 3,
     marginBottom: 6,
   },
@@ -548,26 +552,27 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 8,
     alignItems: 'center',
-    borderRadius: 10,
+    borderRadius: 12,
   },
   tabItemActive: {
     backgroundColor: COLORS.white,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
-    shadowRadius: 3,
+    shadowRadius: 2,
     elevation: 2,
   },
   tabText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.muted,
+    fontSize: 10.5,
+    fontWeight: '600',
+    color: '#6B7280',
   },
   tabTextActive: {
-    color: COLORS.forest,
+    color: '#1B3B22',
     fontWeight: '800',
   },
 
+  // Portion Finished Segmented Row - perfectly single line!
   portionSegmentRow: {
     flexDirection: 'row',
     gap: 6,
@@ -575,21 +580,23 @@ const styles = StyleSheet.create({
   },
   portionSegment: {
     flex: 1,
-    backgroundColor: '#F0F4F0',
-    paddingVertical: 8,
-    borderRadius: 10,
+    backgroundColor: '#EDF2EE',
+    paddingVertical: 9,
+    borderRadius: 12,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   portionSegmentActive: {
-    backgroundColor: COLORS.forest,
+    backgroundColor: '#264329',
   },
   portionSegmentText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
-    color: COLORS.muted,
+    color: '#4B5563',
   },
   portionSegmentTextActive: {
     color: COLORS.white,
+    fontWeight: '800',
   },
 
   chipsRow: {
@@ -599,44 +606,44 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   chip: {
-    backgroundColor: '#F0F4F0',
+    backgroundColor: '#EDF2EE',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   chipActive: {
-    backgroundColor: '#EBF5EE',
+    backgroundColor: '#E8F5E9',
   },
   chipText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.muted,
+    fontWeight: '600',
+    color: '#4B5563',
   },
   chipTextActive: {
-    color: COLORS.forest,
+    color: '#264329',
     fontWeight: '800',
   },
 
   noteInput: {
-    backgroundColor: '#F7FAF7',
-    borderRadius: 12,
+    backgroundColor: '#F5F7F5',
+    borderRadius: 14,
     padding: 12,
     fontSize: 12,
-    color: COLORS.dark,
-    minHeight: 52,
+    color: '#111827',
+    minHeight: 48,
     textAlignVertical: 'top',
     marginBottom: 16,
   },
 
   submitBtn: {
-    backgroundColor: COLORS.forest,
+    backgroundColor: '#264329',
     borderRadius: 14,
-    paddingVertical: 13,
+    paddingVertical: 12,
     alignItems: 'center',
-    shadowColor: COLORS.forest,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.18,
-    shadowRadius: 6,
+    shadowColor: '#264329',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
     elevation: 3,
   },
   submitBtnDisabled: {
@@ -658,11 +665,11 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   historyHeading: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
-    color: COLORS.forest,
-    marginBottom: 12,
-    paddingHorizontal: 4,
+    color: '#1B3B22',
+    marginBottom: 10,
+    paddingHorizontal: 2,
   },
   historyCard: {
     backgroundColor: COLORS.white,
@@ -670,9 +677,9 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 12,
     shadowColor: '#1A3020',
-    shadowOffset: { width: 0, height: 3 },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
-    shadowRadius: 8,
+    shadowRadius: 6,
     elevation: 2,
   },
   historyHeader: {
@@ -689,30 +696,30 @@ const styles = StyleSheet.create({
   historyFoodName: {
     fontSize: 13,
     fontWeight: '800',
-    color: COLORS.forest,
+    color: '#1B3B22',
     marginTop: 1,
   },
   historyTime: {
     fontSize: 11,
-    color: COLORS.subtle,
+    color: '#6B7280',
   },
   historyImage: {
     width: '100%',
-    height: 140,
+    height: 135,
     borderRadius: 12,
     marginBottom: 8,
   },
   historyMeta: {
     fontSize: 11,
-    color: COLORS.muted,
-    fontWeight: '600',
+    color: '#6B7280',
+    fontWeight: '500',
     marginBottom: 8,
   },
   dietitianRemarkCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: '#F0FDF4',
-    padding: 10,
+    padding: 9,
     borderRadius: 10,
   },
   dietitianRemarkTitle: {
@@ -723,7 +730,7 @@ const styles = StyleSheet.create({
   dietitianRemarkText: {
     fontSize: 11,
     color: '#065F46',
-    marginTop: 2,
+    marginTop: 1,
     lineHeight: 15,
   },
 });
